@@ -1,11 +1,12 @@
-# Estado del proyecto (30 de noviembre de 2026)
+# Estado del proyecto (1 de diciembre de 2026)
 
-Nota interna de trabajo.
+Nota interna de trabajo. Ideas y mejoras pendientes: [MEJORAS.md](MEJORAS.md).
 
 ## Publicado
-- **0.1.0** en GitHub (Release con Windows, Android y Linux experimental), más las capturas del README.
+- **0.1.0** en GitHub (Release con Windows, Android y Linux, con las naves incluidas), más las capturas del README.
+  Historial reiniciado: un único commit inicial, rama `release/0.1.0` y tag `v0.1.0`.
 
-## En local, sin publicar (rama `feature/ship-data`)
+## Incluido en la release (antes en la rama `feature/ship-data`)
 - Fichas de naves (`Assets/Resources/Ships`, 268; 265 con holograma) e imagen o nave en 3D en **Vuelo** y **Nave**.
 - Ajuste 2D / 3D, arrastrar imagen o `.holo` a la ficha, opción de incluir las naves en builds personales
   (ver [NAVES.md](NAVES.md)).
@@ -19,8 +20,9 @@ Nota interna de trabajo.
   Se recupera con `git clone repo.bundle carpeta`.
 
 ## Pendiente
-- Subir a git cuando el autor dé el OK (versión sin donaciones, con las naves).
-- Probar la build de PC y de tablet con naves (tamaño del APK y fluidez del 3D sin comprobar).
+- Probar la build de PC con naves (la tablet ya funciona; el tamaño del APK es de 232 MB).
+- Convertir las imágenes GIF de las naves a PNG (hoy la app no las carga).
+- Elegir qué mejoras de [MEJORAS.md](MEJORAS.md) entran en la 0.2.
 - Tres naves sin holo (Anvil F7A, Anvil F8C, Kruger P-52): muestran "Sin imagen ni holograma para esta nave".
 
 ## Permisos necesarios para publicar las naves
