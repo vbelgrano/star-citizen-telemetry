@@ -18,7 +18,7 @@ namespace SCTelemetry.UI.Dashboard
 
         private IconStat _sDuration, _sDistance, _sMaxSpeed, _sMaxG, _sJumps, _sSinceSpawn, _sInLocation;
         private Label _sVehicles;
-        private IconStat _eSpent, _eEarned, _eRate, _eCargo;
+        private IconStat _eSpent, _eEarned, _eAwards, _eRate, _eCargo;
         private VisualElement _eTx;
         private IconStat _kDeaths, _kKills, _kDestroyed;
         private VisualElement _kList;
@@ -57,7 +57,8 @@ namespace SCTelemetry.UI.Dashboard
             var eg = Ui.Box(ec, "stats istat-grid istat-grid-2");
             MakeResponsiveGrid(eg);
             _eSpent = new IconStat(eg, IconKind.Money, "GASTADO", "aUEC");
-            _eEarned = new IconStat(eg, IconKind.Money, "INGRESADO", "aUEC");
+            _eEarned = new IconStat(eg, IconKind.Money, "INGRESADO (comercio)", "aUEC");
+            _eAwards = new IconStat(eg, IconKind.Money, "PREMIOS DE MISIÓN", "aUEC");
             _eRate = new IconStat(eg, IconKind.Chart, "BALANCE POR HORA", "aUEC/h");
             _eCargo = new IconStat(eg, IconKind.Ship, "MERCANCÍA (COMPRA − VENTA)", "SCU");
             _eTx = Ui.Scroll(ec);
@@ -121,6 +122,7 @@ namespace SCTelemetry.UI.Dashboard
             // Economía
             _eSpent.Set(Num((float)s.Spent), Severity.On);
             _eEarned.Set(Num((float)s.Earned), Severity.Ok);
+            _eAwards.Set(s.AwardsEarned > 0 ? Num((float)s.AwardsEarned) : "—", Severity.Ok);
             double cargo = s.ScuBought - s.ScuSold;
             _eCargo.Set(s.ScuBought == 0 && s.ScuSold == 0 ? "—" : cargo.ToString("0.##", Es), Severity.On);
             _eCargo.Sub(s.ScuBought == 0 && s.ScuSold == 0 ? "" : $"compradas {s.ScuBought.ToString("0.##", Es)} · vendidas {s.ScuSold.ToString("0.##", Es)} · estimado");

@@ -56,6 +56,23 @@ namespace SCTelemetry.Telemetry.State
             return NotificationKind.Other;
         }
 
+        // "Awarded 21875 aUEC" (visto en logs reales en inglés). El texto en español no se ha visto: se admiten
+        // variantes probables ("supuesto").
+        private static readonly Regex RewardRx = new Regex(
+            @"^(?:Awarded|Otorgados?|Concedidos?|Recibidos?|Premio(?: de)?)\s+([\d.,]+)\s*aUEC$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        /// <summary>Premio de misión en aUEC ("Awarded N aUEC"). Falso si el aviso no es un premio.</summary>
+        public static bool TryParseReward(string title, out double amount)
+        {
+            amount = 0;
+            var m = RewardRx.Match((title ?? string.Empty).Trim());
+            if (!m.Success) return false;
+            string digits = m.Groups[1].Value.Replace(".", "").Replace(",", "");
+            return double.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out amount)
+                   && amount > 0;
+        }
+
         public static bool IsMission(NotificationKind k) => k >= NotificationKind.ContractAccepted && k <= NotificationKind.ObjectiveFailed;
 
         private static bool Is(string t, string en, string es) =>

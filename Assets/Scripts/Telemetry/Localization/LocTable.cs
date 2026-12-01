@@ -284,6 +284,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["toca para ponerle nombre"] = "tap to set a name", ["debería estar al llegar"] = "should be there on arrival",
             ["Aproximada (según el viaje cuántico)"] = "Approximate (based on quantum travel)",
             ["Sin imagen ni holograma para esta nave"] = "No image or hologram for this ship",
+            ["INGRESADO (comercio)"] = "EARNED (trading)", ["PREMIOS DE MISIÓN"] = "MISSION REWARDS",
         };
 
         /// <summary>Plantillas: {0}, {1}… son huecos (que a su vez se intentan traducir).</summary>
@@ -340,6 +341,7 @@ namespace SCTelemetry.Telemetry.Localization
             // Sesión
             ("compradas {0}", "bought {0}"), ("vendidas {0}", "sold {0}"), ("Naves usadas: {0}", "Ships used: {0}"),
             ("{0} en la sesión", "{0} this session"), ("{0} destruida", "{0} destroyed"), ("{0} inutilizada", "{0} disabled"),
+            ("Premio de misión: +{0} aUEC", "Mission reward: +{0} aUEC"),
             ("Compra de mercancía ({0})", "Commodity purchase ({0})"), ("Venta de mercancía ({0})", "Commodity sale ({0})"),
             // Historial
             ("{0} sesiones", "{0} sessions"), ("{0} en el universo persistente", "{0} in the persistent universe"),
