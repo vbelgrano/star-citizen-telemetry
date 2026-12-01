@@ -69,6 +69,8 @@ namespace SCTelemetry.Telemetry.Parsing
             p.Add(new CommodityTradeRule(TradeDirection.Sell));
             p.Add(new ShopTransactionResultRule("CEntityComponentShopUIProvider::RmShopFlowResponse"));
             p.Add(new ShopTransactionResultRule("CEntityComponentShoppingProvider::RmShopFlowResponse"));
+            // Las ventas de mercancía que fallan (p. ej. InvalidQuantityError) solo se anuncian aquí, nivel [Error]
+            p.Add(new ShopTransactionResultRule("CEntityComponentCommodityUIProvider::RmToken_CommodityTransactionResponse"));
             return p;
         }
 

@@ -103,6 +103,8 @@ namespace SCTelemetry.Telemetry.State
         }
         public double Spent { get; private set; }
         public double Earned { get; private set; }
+        /// <summary>Premios de misión (aviso "Awarded N aUEC"); aparte del comercio.</summary>
+        public double AwardsEarned { get; private set; }
         public IReadOnlyList<Transaction> Transactions => _transactions;
 
         // ── Solo con gRPC 5.0+ (null con 4.10.3) ──
@@ -217,6 +219,7 @@ namespace SCTelemetry.Telemetry.State
             SessionStartBalanceUtc = null;
             Spent = 0;
             Earned = 0;
+            AwardsEarned = 0;
             _transactions.Clear();
             _destructions.Clear();
             Deaths = 0;
@@ -675,6 +678,12 @@ namespace SCTelemetry.Telemetry.State
         private void ApplyNotification(HudNotificationEvent n, DateTime t, bool hist)
         {
             if (ApplyRichNotification(n, t, hist)) return;
+            if (NotificationClassifier.TryParseReward(n.Title, out double reward))
+            {
+                AwardsEarned += reward;
+                AddTimeline(t, TimelineCategory.Economy, $"Premio de misión: +{reward:N0} aUEC", null, hist, reward >= 100000);
+                return;
+            }
             var kind = NotificationClassifier.Classify(n.Title, out var jurisdiction);
             switch (kind)
             {
