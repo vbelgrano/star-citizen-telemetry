@@ -11,8 +11,8 @@ está implementado salvo lo que se dice expresamente. Los ejemplos de log van si
 
 | # | Mejora | Fuente | Esfuerzo | Valor |
 |---|---|---|---|---|
-| 1 | Aviso de **choque fatal** y detección de **muerte** (expulsado de nave destruida) | Game.log | S | A |
-| 2 | **Premios en aUEC** (`Awarded N aUEC`) y progreso de misiones para el balance real | Game.log | S | A |
+| 1 | ~~Aviso de choque fatal~~ **Descartado** (al chocar mueres: no es un aviso). Queda la detección de **muerte** por `[ActorState] Dead` | Game.log | S | B |
+| 2 | ✅ **Premios en aUEC** (`Awarded N aUEC`) y **balance corregido**: las ventas fallidas contaban como ingreso (rama `feature/balance-awards`) | Game.log | S | A |
 | 3 | Pre-filtro de ruido en el lector del log (rendimiento y menos falsos eventos) | Game.log | M | A |
 | 4 | **Verificar y activar 5.0** cuando CIG reactive la telemetría (escudos, casco, ETA, ubicación) | API 5.0 | M | A |
 | 5 | **Cola de login** (posición y espera estimada) al arrancar el juego | Game.log | S | B |
@@ -21,8 +21,11 @@ está implementado salvo lo que se dice expresamente. Los ejemplos de log van si
 | 8 | **Ruta cuántica bloqueada** ("obstrucción al rutear de X a Y") | Game.log | S | B |
 | 9 | Cama médica: borrar lesiones con la cirugía real | Game.log | S | B |
 | 10 | **Aviso en la tablet/móvil** cuando te impactan o te fijan un misil (notificación del sistema) | API | M | B |
-| 11 | Exportar la sesión (CSV/JSON) y resumen compartible | App | M | B |
-| 12 | Imágenes de naves en PNG (hoy 60 de 62 son GIF y la app no las carga) | App | S | A |
+| 11 | ~~Exportar la sesión (CSV/JSON)~~ **Aparcado** por ahora | App | M | B |
+| 12 | ✅ Imágenes de naves en PNG de 512 px: se convirtieron los 60 GIF (rama `feature/ship-images-png`) | App | S | A |
+| 13 | ✅ **Overlay para streamers** (OBS, página local; rama `feature/overlay`, ver [OVERLAY.md](OVERLAY.md)) | App | L | A |
+
+✅ = hecho en una rama de feature, pendiente de fusionar en `develop`. Las demás siguen siendo propuestas.
 
 ## 2. Game.log: señales que hoy no se aprovechan
 
@@ -33,7 +36,7 @@ logs de `logbackups` (no incluye el `Game.log` en curso). "Parseado" = ya existe
 
 | Categoría | Veces | Qué dice | Qué se puede hacer |
 |---|---|---|---|
-| `FatalCollision` | 6 | Choque mortal de un vehículo: pieza, zona, si el piloto eras tú, contra qué | Aviso y entrada en el registro ("choque fatal con X"); contador de choques en el historial |
+| `FatalCollision` | 6 | Choque mortal de un vehículo: pieza, zona, si el piloto eras tú, contra qué | **Descartado como aviso** (el choque fatal te mata: no hay nada que avisar). Solo serviría como causa en el registro de muertes |
 | `[ActorState] Dead` | 9 | "Actor ... expulsado de la zona de una nave destruida" | Detectar **tu muerte** sin depender de `Actor Death`, que en estos logs no aparece nunca |
 | `Boundary Violation` | 9 | Cuenta atrás de 3 s al intersectar con el "océano" de una zona | Aviso de que la nave va a ser eliminada por salir del mapa |
 | `MED BED HEAL` | 10 | Cirugía en cama médica con las partes del cuerpo tratadas | Borrar solo las lesiones tratadas (hoy se borran todas) |
@@ -81,6 +84,19 @@ Y el nivel `[Error]`, que en el log actual es casi todo `Particle Emitter Render
 Posición y coordenadas del jugador (los `ZonePos` de los marcadores son de la misión, no tuyos) · minería ·
 contactos de radar · carga de la nave · alcance del radar. Ver [GRPC_API.md](GRPC_API.md), sección "Datos que NO existen".
 La única vía sería leer la pantalla (captura + OCR), frágil por resolución, idioma y HUD.
+
+### 2.5 Cómo contar ingresos (hallazgo del 1/12/2026)
+La app decía haber ingresado más de 100 millones por comercio. Causa: una venta de mercancía solo deja en el log la
+**petición** (`SendCommoditySellRequest`, con el `amount`), y cuando el servidor la rechaza lo anota únicamente en otra
+categoría de nivel `[Error]` (`RmToken_CommodityTransactionResponse`, `result[InvalidQuantityError] type[Selling]`).
+En los logs reales, **48 de 56 peticiones de venta fallaron** (el mismo importe reintentado una y otra vez) y cada
+una se sumaba como ingreso. Una venta **correcta no deja ninguna confirmación en el log**.
+
+Reglas que se siguen desde entonces:
+- Una venta cuenta al pedirla y se revierte si llega el error de esa transacción (dentro de 30 s).
+- La verdad es el **saldo de la API gRPC**: `BALANCE POR HORA` y la variación de sesión salen de ahí, no de las peticiones.
+- Los **premios de misión** (`Awarded N aUEC`) se cuentan aparte de los ingresos del comercio.
+- Los textos de log solo se han visto en inglés para los premios; la variante en español está sin verificar.
 
 ## 3. API de telemetría
 
@@ -135,14 +151,27 @@ El código ya está hecho y probado contra un servidor simulado. Cuando funcione
 - **Version de las builds:** `bundleVersion` está en 0.1.0 y las carpetas de build se nombran igual; subirlo con cada
   release evita empaquetar una build antigua por error.
 
-## 6. Hoja de ruta propuesta
+## 6. Hoja de ruta
 
-| Versión | Contenido | Esfuerzo total |
+Decisiones del autor (1/12/2026): el overlay para streamers interesa mucho; el balance debe revisarse y llevar los
+premios; el aviso de choque fatal no tiene sentido; exportar la sesión se deja para más adelante. Cada mejora va en su
+propia rama `feature/*` desde `develop`.
+
+| Versión | Contenido | Estado |
 |---|---|---|
-| **0.2** | Imágenes PNG, choque fatal y muerte, premios aUEC, aviso de límite de contratos, pre-filtro de ruido, test de traducciones | M |
-| **0.3** | Cola de login, flota y tiradas de hangar, ruta cuántica bloqueada, atraque, cama médica, GitHub Actions | M |
-| **0.4** | Perfiles por nave, exportar sesión, notificaciones en la tablet, accesibilidad | L |
-| **0.5 / 1.0** | Verificación de 5.0 y acciones desde la tablet, overlay para streamers, paquete de naves aparte | L |
+| **0.2** | Imágenes PNG, **balance corregido + premios de misión**, **overlay para OBS**, test de traducciones, pre-filtro de ruido | PNG, balance y overlay hechos en ramas; faltan el test de traducciones y el pre-filtro |
+| **0.3** | Cola de login, flota y tiradas de hangar, ruta cuántica bloqueada, atraque, cama médica, muerte por `[ActorState] Dead`, GitHub Actions | Por hacer |
+| **0.4** | Perfiles por nave, notificaciones en la tablet, accesibilidad, historial en la tablet | Por hacer |
+| **0.5 / 1.0** | Verificación de 5.0 y acciones desde la tablet, paquete de naves aparte, instalador y firma | Depende de CIG (5.0) |
+
+Orden de fusión recomendado en `develop`: `feature/ship-images-png` → `feature/balance-awards` → `feature/overlay`.
+Tocan archivos distintos salvo `LocTable.cs` (cada rama añade líneas al final del diccionario: puede haber que resolver
+un conflicto trivial de adyacencia).
+
+**Pendiente de comprobar en la app (no se ha podido compilar en Unity en estas ramas; los tests .NET sí pasan):**
+- Balance: que `INGRESADO (comercio)` ya no suma ventas rechazadas y que `PREMIOS DE MISIÓN` crece con los avisos.
+- Overlay: que el puerto 47622 se abre al activarlo en Ajustes y que OBS lo muestra con fondo transparente.
+- Imágenes: que las fichas con PNG se ven (necesitan abrir Unity una vez para regenerar los `.meta` completos).
 
 ## 7. Límites y precauciones
 
