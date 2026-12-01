@@ -1,0 +1,14 @@
+<!--
+  Evita que la eliminación de código de IL2CPP (Android/iOS) quite tipos que se usan por reflexión:
+  Google.Protobuf y el código generado de sc.game.telemetry.v1 (descriptores), y gRPC.
+-->
+<linker>
+  <assembly fullname="Google.Protobuf" preserve="all" />
+  <assembly fullname="Grpc.Core.Api" preserve="all" />
+  <assembly fullname="Grpc.Net.Client" preserve="all" />
+  <assembly fullname="Grpc.Net.Common" preserve="all" />
+  <assembly fullname="SCTelemetry.Grpc.Generated" preserve="all" />
+  <assembly fullname="SCTelemetry.Grpc" preserve="all" />
+  <assembly fullname="SCTelemetry.Relay" preserve="all" />
+  <assembly fullname="SCTelemetry.Telemetry" preserve="all" />
+</linker>

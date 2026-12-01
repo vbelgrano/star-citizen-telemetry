@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace SCTelemetry.Telemetry.History
+{
+    /// <summary>Totales de todas las sesiones.</summary>
+    public sealed class HistoryTotals
+    {
+        public int Sessions { get; set; }
+        public int UniverseSessions { get; set; }
+        public TimeSpan PlayTime { get; set; }
+        public int QuantumJumps { get; set; }
+        public int MissionsCompleted { get; set; }
+        public double Spent { get; set; }
+        public double Earned { get; set; }
+        public int OwnVehiclesLost { get; set; }
+        public IReadOnlyList<(string name, int sessions)> TopVehicles { get; set; } = Array.Empty<(string, int)>();
+        public IReadOnlyList<(string name, int sessions)> TopLocations { get; set; } = Array.Empty<(string, int)>();
+    }
+
+    /// <summary>
+    /// Historial de sesiones a partir de los Game.log guardados (logbackups). Analiza en segundo plano y guarda
+    /// una caché binaria para no repetir el trabajo: solo se reanalizan los ficheros nuevos o modificados.
+    /// </summary>
+    public sealed class SessionHistory
+    {
+        private const int CacheVersion = 2; // 2: misiones abandonadas (<EndMission>)
+
+        private readonly string _cachePath;
+        private readonly object _sync = new object();
+        private Dictionary<string, SessionSummary> _cache = new Dictionary<string, SessionSummary>(StringComparer.OrdinalIgnoreCase);
+        private List<SessionSummary> _sessions = new List<SessionSummary>();
+
+        /// <summary>Sesiones de más reciente a más antigua.</summary>
+        public IReadOnlyList<SessionSummary> Sessions { get { lock (_sync) return _sessions; } }
+        public bool IsLoading { get; private set; }
+        /// <summary>Progreso del análisis (0–1).</summary>
+        public float Progress { get; private set; }
+        public string LastError { get; private set; }
+
+        public SessionHistory(string cachePath)
+        {
+            _cachePath = cachePath;
+        }
+
+        /// <summary>Analiza los ficheros (los que no estén ya en caché) y actualiza <see cref="Sessions"/>.</summary>
+        public Task RefreshAsync(IReadOnlyList<string> logFiles, CancellationToken ct = default) =>
+            Task.Run(() => Refresh(logFiles, ct), ct);
+
+        public void Refresh(IReadOnlyList<string> logFiles, CancellationToken ct = default)
+        {
+            IsLoading = true;
+            Progress = 0;
+            LastError = null;
+            try
+            {
+                if (_cache.Count == 0) LoadCache();
+                var result = new List<SessionSummary>(logFiles.Count);
+                bool dirty = false;
+
+                for (int i = 0; i < logFiles.Count; i++)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    string f = logFiles[i];
+                    try
+                    {
+                        var fi = new FileInfo(f);
+                        if (!fi.Exists) continue;
+                        if (!_cache.TryGetValue(f, out var s) || s.FileSize != fi.Length || s.FileWriteUtc != fi.LastWriteTimeUtc)
+                        {
+                            s = SessionSummarizer.FromFile(f);
+                            _cache[f] = s;
+                            dirty = true;
+                        }
+                        if (s.StartUtc != default) result.Add(s);
+                    }
+                    catch (IOException ex) { LastError = $"{Path.GetFileName(f)}: {ex.Message}"; }
+                    Progress = (i + 1f) / logFiles.Count;
+                }
+
+                result.Sort((a, b) => b.StartUtc.CompareTo(a.StartUtc));
+                lock (_sync) _sessions = result;
+                if (dirty) SaveCache();
+            }
+            finally
+            {
+                IsLoading = false;
+                Progress = 1;
+            }
+        }
+
+        public HistoryTotals ComputeTotals()
+        {
+            var s = Sessions;
+            return new HistoryTotals
+            {
+                Sessions = s.Count,
+                UniverseSessions = s.Count(x => x.EnteredUniverse),
+                PlayTime = TimeSpan.FromTicks(s.Sum(x => x.Duration.Ticks)),
+                QuantumJumps = s.Sum(x => x.QuantumJumps),
+                MissionsCompleted = s.Sum(x => x.MissionsCompleted),
+                Spent = s.Sum(x => x.Spent),
+                Earned = s.Sum(x => x.Earned),
+                OwnVehiclesLost = s.Sum(x => x.OwnVehiclesLost),
+                TopVehicles = Top(s.SelectMany(x => x.Vehicles)),
+                TopLocations = Top(s.SelectMany(x => x.Locations)),
+            };
+        }
+
+        private static IReadOnlyList<(string, int)> Top(IEnumerable<string> items) =>
+            items.GroupBy(x => x).Select(g => (g.Key, g.Count())).OrderByDescending(t => t.Item2).ThenBy(t => t.Key).Take(5).ToArray();
+
+        // ── Caché binaria ──
+
+        private void LoadCache()
+        {
+            if (string.IsNullOrEmpty(_cachePath) || !File.Exists(_cachePath)) return;
+            try
+            {
+                using (var br = new BinaryReader(File.OpenRead(_cachePath), Encoding.UTF8))
+                {
+                    if (br.ReadInt32() != CacheVersion) return;
+                    int n = br.ReadInt32();
+                    var d = new Dictionary<string, SessionSummary>(n, StringComparer.OrdinalIgnoreCase);
+                    for (int i = 0; i < n; i++)
+                    {
+                        var s = ReadSummary(br);
+                        d[s.FilePath] = s;
+                    }
+                    _cache = d;
+                }
+            }
+            catch (Exception ex)
+            {
+                LastError = "Caché del historial ilegible, se regenera: " + ex.Message;
+                _cache.Clear();
+            }
+        }
+
+        private void SaveCache()
+        {
+            if (string.IsNullOrEmpty(_cachePath)) return;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(_cachePath));
+                string tmp = _cachePath + ".tmp";
+                using (var bw = new BinaryWriter(File.Create(tmp), Encoding.UTF8))
+                {
+                    bw.Write(CacheVersion);
+                    bw.Write(_cache.Count);
+                    foreach (var s in _cache.Values) WriteSummary(bw, s);
+                }
+                if (File.Exists(_cachePath)) File.Delete(_cachePath);
+                File.Move(tmp, _cachePath);
+            }
+            catch (Exception ex)
+            {
+                LastError = "No se pudo guardar la caché del historial: " + ex.Message;
+            }
+        }
+
+        /// <summary>Sustituye la lista de sesiones (p. ej. con las recibidas del PC en la tablet).</summary>
+        public void SetSessions(IEnumerable<SessionSummary> sessions)
+        {
+            var list = sessions?.OrderByDescending(x => x.StartUtc).ToList() ?? new List<SessionSummary>();
+            lock (_sync) _sessions = list;
+            Progress = 1;
+            IsLoading = false;
+        }
+
+        /// <summary>Marca una carga externa en curso (p. ej. pidiendo el historial al PC desde la tablet).</summary>
+        public void BeginExternalLoad(string error = null)
+        {
+            IsLoading = error == null;
+            Progress = 0;
+            LastError = error;
+        }
+
+        public static void WriteSummary(BinaryWriter bw, SessionSummary s)
+        {
+            bw.Write(s.FilePath ?? "");
+            bw.Write(s.FileSize);
+            bw.Write(s.FileWriteUtc.ToBinary());
+            bw.Write(s.StartUtc.ToBinary());
+            bw.Write(s.EndUtc.ToBinary());
+            bw.Write(s.Build ?? "");
+            bw.Write(s.EnteredUniverse);
+            bw.Write(s.UniverseJoins);
+            bw.Write(s.ArenaCommander);
+            bw.Write(s.QuantumJumps);
+            bw.Write(s.MissionsAccepted);
+            bw.Write(s.MissionsCompleted);
+            bw.Write(s.MissionsFailed);
+            bw.Write(s.Spent);
+            bw.Write(s.Earned);
+            bw.Write(s.Purchases);
+            bw.Write(s.Destructions);
+            bw.Write(s.OwnVehiclesLost);
+            bw.Write(s.Deaths);
+            WriteList(bw, s.Vehicles);
+            WriteList(bw, s.Locations);
+        }
+
+        public static SessionSummary ReadSummary(BinaryReader br) => new SessionSummary
+        {
+            FilePath = br.ReadString(),
+            FileSize = br.ReadInt64(),
+            FileWriteUtc = DateTime.FromBinary(br.ReadInt64()),
+            StartUtc = DateTime.FromBinary(br.ReadInt64()),
+            EndUtc = DateTime.FromBinary(br.ReadInt64()),
+            Build = br.ReadString(),
+            EnteredUniverse = br.ReadBoolean(),
+            UniverseJoins = br.ReadInt32(),
+            ArenaCommander = br.ReadBoolean(),
+            QuantumJumps = br.ReadInt32(),
+            MissionsAccepted = br.ReadInt32(),
+            MissionsCompleted = br.ReadInt32(),
+            MissionsFailed = br.ReadInt32(),
+            Spent = br.ReadDouble(),
+            Earned = br.ReadDouble(),
+            Purchases = br.ReadInt32(),
+            Destructions = br.ReadInt32(),
+            OwnVehiclesLost = br.ReadInt32(),
+            Deaths = br.ReadInt32(),
+            Vehicles = ReadList(br),
+            Locations = ReadList(br),
+        };
+
+        private static List<string> ReadList(BinaryReader br)
+        {
+            int n = br.ReadInt32();
+            var l = new List<string>(n);
+            for (int i = 0; i < n; i++) l.Add(br.ReadString());
+            return l;
+        }
+
+        private static void WriteList(BinaryWriter bw, List<string> l)
+        {
+            bw.Write(l?.Count ?? 0);
+            if (l != null) foreach (var x in l) bw.Write(x ?? "");
+        }
+    }
+}

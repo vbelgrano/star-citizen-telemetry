@@ -1,0 +1,20 @@
+{
+    "name": "SCTelemetry.Core",
+    "rootNamespace": "SCTelemetry.Core",
+    "references": [
+        "SCTelemetry.Telemetry",
+        "SCTelemetry.Simulation",
+        "SCTelemetry.Grpc",
+        "Cysharp.Net.Http.YetAnotherHttpHandler",
+        "SCTelemetry.Relay"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,166 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="Dashboard.uss" />
+    <ui:VisualElement name="root" class="root">
+
+        <!-- Barra superior: estado de las fuentes, modo, shard, saldo -->
+        <ui:VisualElement name="topbar" class="topbar">
+            <ui:Label text="SC TELEMETRY" class="brand" />
+            <ui:Label name="grpc-pill" text="gRPC" class="pill off" />
+            <ui:Label name="log-pill" text="Game.log" class="pill off" />
+            <ui:Label name="relay-pill" text="" class="pill off clickable" />
+            <ui:Label name="actions-button" text="ACCIONES" class="pill on clickable" />
+            <ui:Label name="mode" text="—" class="topinfo topinfo-strong" />
+            <ui:Label name="shard" text="" class="topinfo" />
+            <ui:VisualElement class="spacer" />
+            <ui:Label name="session-time" text="" class="topinfo" />
+            <ui:Label name="sound-pill" text="SONIDO" class="pill on clickable" />
+            <ui:Label name="balance" text="¤ —" class="balance" />
+            <ui:Label name="balance-delta" text="" class="topinfo balance-delta" />
+        </ui:VisualElement>
+
+        <!-- Pestañas + aviso más grave (visible desde cualquier pestaña) -->
+        <ui:VisualElement class="tabrow">
+            <ui:VisualElement name="tabbar" class="tabbar" />
+            <ui:VisualElement name="alert-banner" class="alert-banner" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pages" class="pages">
+
+            <!-- VUELO: lo que se mira mientras se pilota -->
+            <ui:VisualElement name="page-vuelo" class="page">
+                <ui:VisualElement class="row row-top">
+                    <ui:VisualElement name="fl-primary" class="card card-wide"><ui:Label text="INSTRUMENTOS" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="fl-status" class="card"><ui:Label text="ESTADO DE LA NAVE" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="row row-last">
+                    <ui:VisualElement name="fl-fuel" class="card card-wide"><ui:Label text="COMBUSTIBLE Y ENERGÍA" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="fl-ifcs" class="card"><ui:Label text="CONTROL DE VUELO" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- NAVE: sistemas en detalle -->
+            <ui:VisualElement name="page-nave" class="page">
+                <ui:VisualElement class="row row-top">
+                    <ui:VisualElement name="sh-info" class="card"><ui:Label text="NAVE" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="sh-power" class="card card-wide"><ui:Label text="POTENCIA" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="row row-last">
+                    <ui:VisualElement name="sh-weapons" class="card card-wide"><ui:Label text="ARMAS Y CONTRAMEDIDAS" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="sh-annun" class="card"><ui:Label text="TESTIGOS DE AVISO" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- PILOTO: el personaje -->
+            <ui:VisualElement name="page-piloto" class="page">
+                <ui:VisualElement class="row row-top">
+                    <ui:VisualElement name="pi-vitals" class="card card-wide"><ui:Label text="CONSTANTES" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="pi-status" class="card"><ui:Label text="SITUACIÓN" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="row row-last">
+                    <ui:VisualElement name="pi-body" class="card"><ui:Label text="CUERPO" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="pi-env" class="card"><ui:Label text="ENTORNO" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="pi-injuries" class="card"><ui:Label text="LESIONES" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- NAVEGACIÓN: dónde estás y adónde vas -->
+            <ui:VisualElement name="page-navegacion" class="page">
+                <ui:VisualElement class="row row-top">
+                    <ui:VisualElement name="nv-location" class="card"><ui:Label text="UBICACIÓN" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="nv-quantum" class="card"><ui:Label text="VIAJE CUÁNTICO" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="row row-last">
+                    <ui:VisualElement name="nv-missions" class="card card-wide"><ui:Label text="MISIONES" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="nv-group" class="card"><ui:Label text="GRUPO Y TRIPULACIÓN" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="nv-services" class="card"><ui:Label text="REFINERÍA Y HANGAR" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- SESIÓN: gráficas, economía, combate y actividad -->
+            <ui:VisualElement name="page-sesion" class="page page-split">
+                <ui:VisualElement class="col-main">
+                    <ui:VisualElement class="row row-top">
+                        <ui:VisualElement name="se-charts" class="card"><ui:Label text="ÚLTIMOS 5 MINUTOS" class="card-title" /></ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="row row-last">
+                        <ui:VisualElement name="se-stats" class="card"><ui:Label text="SESIÓN" class="card-title" /></ui:VisualElement>
+                        <ui:VisualElement name="se-economy" class="card"><ui:Label text="ECONOMÍA" class="card-title" /></ui:VisualElement>
+                        <ui:VisualElement name="se-combat" class="card"><ui:Label text="COMBATE" class="card-title" /></ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="col-side">
+                    <ui:VisualElement name="card-activity" class="card activity">
+                        <ui:Label text="ACTIVIDAD" class="card-title" />
+                        <ui:VisualElement name="activity-filters" class="chips" />
+                        <ui:ListView name="activity-list" class="activity-list" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- HISTORIAL: sesiones pasadas -->
+            <ui:VisualElement name="page-historial" class="page">
+                <ui:VisualElement name="history-card" class="card">
+                    <ui:VisualElement class="form-row">
+                        <ui:Label text="HISTORIAL DE SESIONES" class="card-title spacer" />
+                        <ui:Button name="history-refresh" text="Actualizar" class="btn" />
+                    </ui:VisualElement>
+                    <ui:Label name="history-status" class="list-sub" />
+                    <ui:VisualElement name="history-totals" class="stats" />
+                    <ui:Label name="history-top" class="list-sub" />
+                    <ui:VisualElement class="hist-row hist-head">
+                        <ui:Label text="FECHA" class="hist-date" />
+                        <ui:Label text="CANAL" class="hist-ch" />
+                        <ui:Label text="DURACIÓN" class="hist-num" />
+                        <ui:Label text="SALTOS" class="hist-num" />
+                        <ui:Label text="MISIONES" class="hist-num" />
+                        <ui:Label text="GASTO" class="hist-money" />
+                        <ui:Label text="INGRESO" class="hist-money" />
+                        <ui:Label text="NAVES" class="hist-ships" />
+                    </ui:VisualElement>
+                    <ui:ListView name="history-list" class="history-list" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- AJUSTES: preferencias del usuario (se guardan en settings.json) -->
+            <ui:VisualElement name="page-ajustes" class="page">
+                <ui:VisualElement class="row row-top">
+                    <ui:VisualElement name="aj-sound" class="card"><ui:Label text="SONIDO Y UNIDADES" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="aj-flight" class="card"><ui:Label text="AVISOS DE VUELO Y NAVE" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="aj-vitals" class="card"><ui:Label text="AVISOS DEL PERSONAJE" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Tablet: conexión con el PC -->
+        <ui:VisualElement name="connect-overlay" class="overlay">
+            <ui:VisualElement class="dialog">
+                <ui:Label text="CONECTAR CON EL PC" class="card-title" />
+                <ui:Label text="Abre la app en el PC con el rol «Host». Los PCs de tu red aparecen aquí solos." class="card-sub" />
+                <ui:VisualElement name="discovered-list" />
+                <ui:Label text="O introduce la dirección a mano:" class="section-label" />
+                <ui:VisualElement class="form-row">
+                    <ui:TextField name="connect-host" label="IP del PC" class="form-field form-wide" />
+                    <ui:TextField name="connect-port" label="Puerto" class="form-field" />
+                </ui:VisualElement>
+                <ui:TextField name="connect-pin" label="PIN" class="form-field" />
+                <ui:VisualElement class="form-row">
+                    <ui:Button name="connect-button" text="Conectar" class="btn btn-primary" />
+                    <ui:Button name="connect-close" text="Cerrar" class="btn" />
+                </ui:VisualElement>
+                <ui:Label name="connect-status" class="list-sub" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Acciones del juego (5.0+) -->
+        <ui:VisualElement name="actions-overlay" class="overlay overlay-right">
+            <ui:VisualElement class="drawer">
+                <ui:VisualElement class="form-row">
+                    <ui:Label text="ACCIONES DEL JUEGO" class="card-title spacer" />
+                    <ui:Button name="actions-close" text="Cerrar" class="btn" />
+                </ui:VisualElement>
+                <ui:Label name="actions-status" class="list-sub" />
+                <ui:ScrollView name="actions-list" class="actions-list" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

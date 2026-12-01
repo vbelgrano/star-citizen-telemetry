@@ -1,0 +1,20 @@
+{
+    "name": "SCTelemetry.Core.Editor",
+    "rootNamespace": "SCTelemetry.Core.Editor",
+    "references": [
+        "SCTelemetry.Core",
+        "SCTelemetry.UI",
+        "SCTelemetry.Telemetry"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

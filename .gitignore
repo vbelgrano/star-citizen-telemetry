@@ -1,0 +1,58 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/ProfilerCaptures/
+
+# Proyectos y soluciones que genera el IDE
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.idea/
+.vscode/
+
+# Unity: ficheros temporales y de crash
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+crashlytics-build.properties
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Herramientas .NET (fuera de Assets): se mantienen sus .csproj
+!/Tools/**/*.csproj
+/Tools/**/bin/
+/Tools/**/obj/
+/Tools/**/TestResults/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Temporales de la build de Android (CMake/Gradle)
+/.utmp/
+
+# Generados por Unity al compilar (Performance Testing)
+/Assets/Resources/PerformanceTestRun*
+
+# Ficheros de naves de uso personal, no se publican
+/Assets/ShipFilesLocal/
+/Assets/ShipFilesLocal.meta

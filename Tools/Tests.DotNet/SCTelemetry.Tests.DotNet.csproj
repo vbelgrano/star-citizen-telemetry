@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Ejecuta fuera de Unity el código sin dependencias del motor + sus tests:
+      dotnet test Tools/Tests.DotNet
+    Incluye un servidor gRPC falso (mismo contrato que el juego) para probar el cliente sin Star Citizen.
+    Los mensajes y el stub cliente/servidor se generan aquí desde Protos/ (en Unity se usa el código ya generado).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <ProtoVersion>5.0.0-PTU</ProtoVersion>
+    <AssetsDir>$(MSBuildThisFileDirectory)../../Assets/</AssetsDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(AssetsDir)Scripts/Telemetry/**/*.cs" />
+    <Compile Include="$(AssetsDir)Scripts/SImulation/**/*.cs" />
+    <Compile Include="$(AssetsDir)Scripts/Network/**/*.cs" />
+    <Compile Include="$(AssetsDir)Scripts/Grpc/**/*.cs" Exclude="$(AssetsDir)Scripts/Grpc/Generated/**" />
+    <Compile Include="$(AssetsDir)Tests/EditMode/**/*.cs" />
+    <Protobuf Include="../../Protos/$(ProtoVersion)/sc/game/telemetry/v1/*.proto"
+              ProtoRoot="../../Protos/$(ProtoVersion)" GrpcServices="Both" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" Version="2.67.0" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.67.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+</Project>

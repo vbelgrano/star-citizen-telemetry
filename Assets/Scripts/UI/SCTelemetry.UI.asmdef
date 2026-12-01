@@ -1,0 +1,19 @@
+{
+    "name": "SCTelemetry.UI",
+    "rootNamespace": "SCTelemetry.UI",
+    "references": [
+        "SCTelemetry.Telemetry",
+        "SCTelemetry.Core",
+        "Unity.InputSystem",
+        "SCTelemetry.Relay"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

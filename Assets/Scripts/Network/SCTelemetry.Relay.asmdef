@@ -1,0 +1,16 @@
+{
+    "name": "SCTelemetry.Relay",
+    "rootNamespace": "SCTelemetry.Relay",
+    "references": [
+        "SCTelemetry.Telemetry"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

@@ -1,0 +1,16 @@
+{
+    "rules": [
+        {
+            "id": "quantum.fuel_requested",
+            "category": "Player Requested Fuel to Quantum Target - Local",
+            "contains": "",
+            "pattern": "\\|\\s*(?<vehicle>[^|\\[]+)\\[(?<vehicleId>\\d+)\\]\\|[^|]*\\|.*?destination (?<destination>\\S+)"
+        },
+        {
+            "id": "cargo.platform_state",
+            "category": "CSCLoadingPlatformManager::OnLoadingPlatformStateChanged",
+            "contains": "",
+            "pattern": "Loading Platform Manager \\[(?<platform>[^\\]]+)\\] Platform state changed to (?<state>\\w+)"
+        }
+    ]
+}

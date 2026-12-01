@@ -1,0 +1,22 @@
+{
+    "name": "SCTelemetry.Grpc",
+    "rootNamespace": "SCTelemetry.Grpc",
+    "references": [
+        "SCTelemetry.Telemetry",
+        "SCTelemetry.Grpc.Generated"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Google.Protobuf.dll",
+        "Grpc.Core.Api.dll",
+        "Grpc.Net.Client.dll",
+        "Grpc.Net.Common.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
