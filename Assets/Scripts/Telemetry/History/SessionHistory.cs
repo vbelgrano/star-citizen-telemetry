@@ -29,7 +29,7 @@ namespace SCTelemetry.Telemetry.History
     /// </summary>
     public sealed class SessionHistory
     {
-        private const int CacheVersion = 2; // 2: misiones abandonadas (<EndMission>)
+        private const int CacheVersion = 3; // 2: misiones abandonadas (<EndMission>); 3: ventas rechazadas ya no cuentan como ingreso
 
         private readonly string _cachePath;
         private readonly object _sync = new object();
