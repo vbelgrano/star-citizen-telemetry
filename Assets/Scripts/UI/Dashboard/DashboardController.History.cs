@@ -75,22 +75,27 @@ namespace SCTelemetry.UI.Dashboard
                 Ui.Set(_historyStatus, "Historial no disponible.");
                 return;
             }
-            if (h.IsLoading)
-            {
-                Ui.Set(_historyStatus, $"Analizando sesiones… {h.Progress * 100f:0}%");
-                _historyWasLoading = true;
-                return;
-            }
-
+            // Mientras analiza se van mostrando las sesiones ya listas (la primera vez, o tras cambiar la caché, son muchas)
+            bool loading = h.IsLoading;
             var sessions = h.Sessions;
-            if (!_historyWasLoading && _historyShownCount == sessions.Count) return;
-            _historyWasLoading = false;
+            if (loading)
+            {
+                Ui.Set(_historyStatus, $"Analizando sesiones… {h.Progress * 100f:0}% · {sessions.Count} listas");
+                _historyWasLoading = true;
+                if (sessions.Count == _historyShownCount) return;
+            }
+            else
+            {
+                if (!_historyWasLoading && _historyShownCount == sessions.Count) return;
+                _historyWasLoading = false;
+            }
             _historyShownCount = sessions.Count;
 
             var t = h.ComputeTotals();
-            Ui.Set(_historyStatus, sessions.Count == 0
-                ? (h.LastError ?? "No se han encontrado logs guardados (carpeta logbackups).")
-                : $"{t.Sessions} sesiones · {t.UniverseSessions} en el universo persistente" + (h.LastError != null ? $" · aviso: {h.LastError}" : ""));
+            if (!loading)
+                Ui.Set(_historyStatus, sessions.Count == 0
+                    ? (h.LastError ?? "No se han encontrado logs guardados (carpeta logbackups).")
+                    : $"{t.Sessions} sesiones · {t.UniverseSessions} en el universo persistente" + (h.LastError != null ? $" · aviso: {h.LastError}" : ""));
 
             _historyTotals.Clear();
             new IconStat(_historyTotals, IconKind.Clock, "TIEMPO DE JUEGO", "h").Set(t.PlayTime.TotalHours.ToString("N1", Es), Severity.On);

@@ -81,6 +81,16 @@ namespace SCTelemetry.Telemetry.History
                     }
                     catch (IOException ex) { LastError = $"{Path.GetFileName(f)}: {ex.Message}"; }
                     Progress = (i + 1f) / logFiles.Count;
+
+                    // Se publican las sesiones ya analizadas y se guarda la caché a trozos: si se cierra a medias,
+                    // la próxima vez no se repite todo
+                    if ((i + 1) % 5 == 0 && i + 1 < logFiles.Count)
+                    {
+                        var partial = new List<SessionSummary>(result);
+                        partial.Sort((a, b) => b.StartUtc.CompareTo(a.StartUtc));
+                        lock (_sync) _sessions = partial;
+                        if (dirty && (i + 1) % 20 == 0) SaveCache();
+                    }
                 }
 
                 result.Sort((a, b) => b.StartUtc.CompareTo(a.StartUtc));
