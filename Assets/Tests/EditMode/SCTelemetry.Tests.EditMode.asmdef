@@ -3,6 +3,7 @@
     "rootNamespace": "SCTelemetry.Tests",
     "references": [
         "SCTelemetry.Telemetry",
+        "SCTelemetry.Relay",
         "SCTelemetry.Simulation",
         "SCTelemetry.Grpc",
         "SCTelemetry.Grpc.Generated",
