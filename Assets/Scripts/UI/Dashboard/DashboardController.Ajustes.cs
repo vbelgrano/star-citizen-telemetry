@@ -91,6 +91,7 @@ namespace SCTelemetry.UI.Dashboard
             Slider(sound, "Tamaño de la interfaz", 60, 160, () => s.uiScale * 100, v => s.uiScale = Mathf.Round(v / 5f) * 5f / 100f, "%", 0);
             if (hub.Role != TelemetryRole.Remote) BuildGameFolderSettings(sound, hub);
             if (hub.Role == TelemetryRole.Host) BuildTabletSettings(sound, hub);
+            if (hub.Role != TelemetryRole.Remote) BuildOverlaySettings(sound, hub);
 
             Section(sound, "");
             var reset = new Button(() =>
@@ -245,6 +246,35 @@ namespace SCTelemetry.UI.Dashboard
             {
                 Ui.Label(parent, "about-text warn-text", "Sin PIN, cualquier dispositivo de tu red puede ver tus datos (solo lectura).");
             }
+        }
+
+        /// <summary>PC: página local para OBS (Fuente → Navegador). Solo escucha en 127.0.0.1.</summary>
+        private void BuildOverlaySettings(VisualElement parent, TelemetryHub hub)
+        {
+            var s = hub.Settings;
+            Section(parent, "OVERLAY PARA STREAMERS");
+            Toggle(parent, "Overlay para OBS (página local)", () => s.overlayEnabled, v =>
+            {
+                s.overlayEnabled = v;
+                hub.ApplyOverlaySettings();
+                _settingsBuilt = false;
+            });
+            if (!s.overlayEnabled)
+            {
+                Ui.Label(parent, "about-text", "Desactivado: no se abre ningún puerto.");
+                return;
+            }
+            var url = hub.Overlay != null ? hub.Overlay.Url : $"http://127.0.0.1:{s.overlayPort}/overlay";
+            var row = Ui.Box(parent, "inline-row");
+            Ui.Label(row, "pin-value", url);
+            var copy = new Button(() => GUIUtility.systemCopyBuffer = url) { text = Loc.T("Copiar enlace") };
+            copy.AddToClassList("btn");
+            copy.AddToClassList("btn-small");
+            row.Add(copy);
+            Ui.Label(parent, "about-text", "En OBS: Fuente → Navegador, pega el enlace y marca fondo transparente. Solo es accesible desde este PC y no incluye datos personales.");
+            Ui.Label(parent, "about-text", "Opciones al final del enlace: ?scale=1.5 y ?items=ship,speed,alt,fuel,qfuel,boost,g,shields,hull,lights,quantum,loc");
+            if (hub.Overlay == null)
+                Ui.Label(parent, "about-text warn-text", "No se pudo abrir el puerto (¿en uso?). Cambia overlayPort en settings.json.");
         }
 
         private void Toggle(VisualElement parent, string label, Func<bool> get, Action<bool> set)

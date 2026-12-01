@@ -56,6 +56,11 @@ namespace SCTelemetry.Core
         public string tabletPin = "";
         public bool tabletPinGenerated;
 
+        [Header("Overlay para streamers (PC)")]
+        /// <summary>Página local para OBS (solo 127.0.0.1). Desactivado por defecto.</summary>
+        public bool overlayEnabled;
+        [Range(1024, 65535)] public int overlayPort = 47622;
+
         [Header("Juego")]
         /// <summary>Carpeta del juego (StarCitizen, la del canal LIVE o el Game.log). Vacío = detectar automáticamente.</summary>
         public string gamePath = "";

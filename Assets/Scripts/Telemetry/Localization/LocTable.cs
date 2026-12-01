@@ -205,6 +205,14 @@ namespace SCTelemetry.Telemetry.Localization
             ["SONIDO "] = "SOUND ", ["Avisos sonoros activados"] = "Sound alerts enabled", ["Volumen"] = "Volume",
             ["QUÉ SUENA"] = "WHAT PLAYS", ["Altura sobre el suelo"] = "Height above ground", ["Combustible"] = "Fuel",
             ["Nave (G, boost, casco, escudos)"] = "Ship (G, boost, hull, shields)", ["Testigos de cabina (misil, impacto...)"] = "Cockpit warning lights (missile, hit...)",
+            // Overlay para streamers (Ajustes)
+            ["OVERLAY PARA STREAMERS"] = "STREAMER OVERLAY", ["Overlay para OBS (página local)"] = "OBS overlay (local page)",
+            ["Desactivado: no se abre ningún puerto."] = "Off: no port is opened.", ["Copiar enlace"] = "Copy link",
+            ["En OBS: Fuente → Navegador, pega el enlace y marca fondo transparente. Solo es accesible desde este PC y no incluye datos personales."] =
+                "In OBS: Source → Browser, paste the link and enable a transparent background. It is only reachable from this PC and has no personal data.",
+            ["Opciones al final del enlace: ?scale=1.5 y ?items=ship,speed,alt,fuel,qfuel,boost,g,shields,hull,lights,quantum,loc"] =
+                "Options at the end of the link: ?scale=1.5 and ?items=ship,speed,alt,fuel,qfuel,boost,g,shields,hull,lights,quantum,loc",
+            ["No se pudo abrir el puerto (¿en uso?). Cambia overlayPort en settings.json."] = "Could not open the port (in use?). Change overlayPort in settings.json.",
             ["Constantes del personaje"] = "Character vitals", ["Eventos (llegada cuántica, contrato, muerte)"] = "Events (quantum arrival, contract, death)",
             ["PROBAR SONIDOS"] = "TEST SOUNDS", ["Probar: suave (altura baja, aviso)"] = "Test: soft (low altitude, warning)",
             ["Probar: doble (altura muy baja)"] = "Test: double (very low altitude)", ["Probar: descendente (combustible, constantes)"] = "Test: falling (fuel, vitals)",
