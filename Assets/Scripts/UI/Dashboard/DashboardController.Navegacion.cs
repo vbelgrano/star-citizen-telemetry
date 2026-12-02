@@ -134,6 +134,7 @@ namespace SCTelemetry.UI.Dashboard
                 hangar = $"Hangar listo desde las {s.HangarReadyUtc.Value.ToLocalTime():HH:mm}";
             else
                 hangar = "Hangar: sin solicitud en esta sesión";
+            if (s.FleetVehicles.HasValue) hangar += $" · {s.FleetVehicles.Value} naves en tu flota";
             Ui.Set(_nHangar, hangar);
 
             // Refinería

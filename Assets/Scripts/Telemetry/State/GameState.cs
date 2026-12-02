@@ -224,6 +224,7 @@ namespace SCTelemetry.Telemetry.State
             _destructions.Clear();
             Deaths = 0;
             Kills = 0;
+            ResetLogSignals();
             LocationFromLive = false;
             TrackedContract = null;
             LiveQuantum = null;
@@ -437,6 +438,13 @@ namespace SCTelemetry.Telemetry.State
             if (e == null) return;
             bool hist = e.IsCatchUp;
             var t = e.Timestamp;
+
+            var signal = ApplyLogSignal(e, t, hist);
+            if (signal != Signal.NotMine)
+            {
+                if (signal == Signal.Changed) Touch();
+                return;
+            }
 
             switch (e)
             {
@@ -657,7 +665,7 @@ namespace SCTelemetry.Telemetry.State
             switch (e.Kind)
             {
                 case LiveGameEventKind.ActorDead:
-                    Deaths++;
+                    if (!DeathAlreadyCounted(t)) Deaths++; // puede haberse contado ya desde el log
                     _lastLiveDeathUtc = t;
                     AddTimeline(t, TimelineCategory.Combat, "Has muerto", null, false, true);
                     break;

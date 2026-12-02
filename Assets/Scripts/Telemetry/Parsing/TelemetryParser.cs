@@ -54,6 +54,11 @@ namespace SCTelemetry.Telemetry.Parsing
             p.Add(new VehicleControlReleasedRule());
             p.Add(new VehicleDestroyedRule());
             p.Add(new ActorDeathRule());
+            p.Add(new ActorDiedInVehicleRule());
+            p.Add(new RouteObstructedRule());
+            p.Add(new LoginQueueRule());
+            p.Add(new MedBedSurgeryRule());
+            p.Add(new VehicleListRule());
             p.Add(new QuantumTargetSelectedRule());
             p.Add(new QuantumRouteCalculatedRule());
             p.Add(new QuantumRouteReadyRule());
