@@ -107,4 +107,5 @@ hub.Bus.Subscribe<QuantumRouteReadyEvent>(e => Debug.Log(e.Destination));
 7. ~~Historial de sesiones~~ (hecho): `Telemetry/History` resume cada log guardado (todos los canales) con el mismo
    parser y GameState; caché binaria en `persistentDataPath/history.bin`; botón HISTORIAL en el dashboard.
    Con tus logs: 76 sesiones, unas 172 h; el primer análisis tarda ~4,6 s y luego sale de la caché (~1 ms).
-8. Pendiente: historial visible en la tablet (habría que reenviarlo desde el PC), build Android real.
+8. Hecho: el historial se ve en la tablet (la tablet lo pide al PC con `HistoryRequest`) y la build de Android real
+   funciona (probada en una tablet el 1/12/2026).

@@ -11,21 +11,23 @@ está implementado salvo lo que se dice expresamente. Los ejemplos de log van si
 
 | # | Mejora | Fuente | Esfuerzo | Valor |
 |---|---|---|---|---|
-| 1 | ~~Aviso de choque fatal~~ **Descartado** (al chocar mueres: no es un aviso). Queda la detección de **muerte** por `[ActorState] Dead` | Game.log | S | B |
-| 2 | ✅ **Premios en aUEC** (`Awarded N aUEC`) y **balance corregido**: las ventas fallidas contaban como ingreso (rama `feature/balance-awards`) | Game.log | S | A |
-| 3 | Pre-filtro de ruido en el lector del log (rendimiento y menos falsos eventos) | Game.log | M | A |
+| 1 | ~~Aviso de choque fatal~~ **Descartado** (al chocar mueres: no es un aviso). ✅ **Muerte** detectada por `[ActorState] Dead` | Game.log | S | B |
+| 2 | ✅ **Premios en aUEC** (`Awarded N aUEC`) y **balance corregido**: las ventas fallidas contaban como ingreso | Game.log | S | A |
+| 3 | ~~Pre-filtro de ruido en el lector del log~~ **Descartado tras medir**: el parser ya indexa por categoría (búsqueda directa) y procesa 543 MB (2,7 millones de líneas) en 8,4 s en .NET, unos 65 MB/s | Game.log | M | A |
 | 4 | **Verificar y activar 5.0** cuando CIG reactive la telemetría (escudos, casco, ETA, ubicación) | API 5.0 | M | A |
-| 5 | **Cola de login** (posición y espera estimada) al arrancar el juego | Game.log | S | B |
-| 6 | **Flota del jugador** ("19 naves") y tiradas de nave del hangar por sesión | Game.log | S | B |
+| 5 | ✅ **Cola de login** (posición y espera estimada) en la barra superior | Game.log | S | B |
+| 6 | ✅ **Flota del jugador** ("19 naves en tu flota") en la línea del hangar. Las tiradas de nave del hangar siguen pendientes | Game.log | S | B |
 | 7 | **Atraque**: por qué falla el autoatraque, tubo ocupado | Game.log | M | B |
-| 8 | **Ruta cuántica bloqueada** ("obstrucción al rutear de X a Y") | Game.log | S | B |
-| 9 | Cama médica: borrar lesiones con la cirugía real | Game.log | S | B |
+| 8 | ✅ **Ruta cuántica bloqueada** ("obstrucción al rutear de X a Y") en el registro | Game.log | S | B |
+| 9 | ✅ Cama médica: borra solo las lesiones de las partes operadas | Game.log | S | B |
 | 10 | **Aviso en la tablet/móvil** cuando te impactan o te fijan un misil (notificación del sistema) | API | M | B |
 | 11 | ~~Exportar la sesión (CSV/JSON)~~ **Aparcado** por ahora | App | M | B |
-| 12 | ✅ Imágenes de naves en PNG de 512 px: se convirtieron los 60 GIF (rama `feature/ship-images-png`) | App | S | A |
-| 13 | ✅ **Overlay para streamers** (OBS, página local; rama `feature/overlay`, ver [OVERLAY.md](OVERLAY.md)) | App | L | A |
+| 12 | ✅ Imágenes de naves en PNG de 512 px: se convirtieron los 60 GIF | App | S | A |
+| 13 | ✅ **Overlay para streamers** (OBS, página local; ver [OVERLAY.md](OVERLAY.md)) | App | L | A |
+| 14 | ✅ Paleta para daltonismo en Ajustes | App | M | B |
+| 15 | ✅ Test de cobertura de traducciones y GitHub Actions con los tests .NET | Técnica | S | B |
 
-✅ = hecho en una rama de feature, pendiente de fusionar en `develop`. Las demás siguen siendo propuestas.
+✅ = hecho (código en `develop`, aún sin publicar en una release). Las demás siguen siendo propuestas.
 
 ## 2. Game.log: señales que hoy no se aprovechan
 
@@ -138,18 +140,18 @@ El código ya está hecho y probado contra un servidor simulado. Cuando funcione
   (el tamaño que ya usa la ficha) con un script en `Tools/Ships`. Es la mejora más barata con efecto visible.
 - **Tamaño de la APK (232 MB):** casi todo son hologramas. Opciones: comprimirlos (el formato `.holo` es binario sin
   compresión), o sacarlos a un **paquete de naves** descargable aparte.
-- **Integración continua:** no hay `.github/`. Un workflow de GitHub Actions que ejecute los tests .NET
-  (`Tools/Tests.DotNet`) en cada push cuesta poco y no necesita licencia de Unity.
-- **Test de traducciones:** recorrer los literales de la UI y fallar si falta una entrada en `LocTable`. Hoy se
-  revisa a mano (el 1/12 se añadieron seis).
+- **Integración continua:** ✅ `.github/workflows/tests.yml` ejecuta los tests .NET en Ubuntu y Windows. Sin
+  verificar aún en GitHub (depende de que `setup-dotnet` ofrezca .NET 11).
+- **Test de traducciones:** ✅ `TranslationCoverageTests` falla si un texto con tilde de la UI no tiene entrada en
+  `LocTable`. No cubre los textos con valores dentro (se hacen con plantillas).
 - **Instalador y firma:** SmartScreen avisa porque el exe no está firmado. Un instalador (Inno Setup o MSIX) y un
   certificado de firma de código lo evitan.
 - **Linux:** sigue marcado como experimental; falta probarlo en Wine/Lutris y documentar el `user.cfg` equivalente.
 - **Depuración:** `TelemetryDebugOverlay` es provisional (se sustituyó por el dashboard); valorar quitarlo de las builds.
 - **Registro de actividad de la app:** un `app.log` rotativo con errores de conexión ayudaría a diagnosticar problemas
   de usuarios sin pedir capturas.
-- **Version de las builds:** `bundleVersion` está en 0.1.0 y las carpetas de build se nombran igual; subirlo con cada
-  release evita empaquetar una build antigua por error.
+- **Versión de las builds:** `bundleVersion` ya está en 0.2.0 (y `AndroidBundleVersionCode` en 2); hay que subirlo
+  con cada release para no empaquetar una build antigua por error.
 
 ## 6. Hoja de ruta
 
@@ -159,19 +161,22 @@ propia rama `feature/*` desde `develop`.
 
 | Versión | Contenido | Estado |
 |---|---|---|
-| **0.2** | Imágenes PNG, **balance corregido + premios de misión**, **overlay para OBS**, test de traducciones, pre-filtro de ruido | PNG, balance y overlay hechos en ramas; faltan el test de traducciones y el pre-filtro |
-| **0.3** | Cola de login, flota y tiradas de hangar, ruta cuántica bloqueada, atraque, cama médica, muerte por `[ActorState] Dead`, GitHub Actions | Por hacer |
-| **0.4** | Perfiles por nave, notificaciones en la tablet, accesibilidad, historial en la tablet | Por hacer |
-| **0.5 / 1.0** | Verificación de 5.0 y acciones desde la tablet, paquete de naves aparte, instalador y firma | Depende de CIG (5.0) |
+| **0.2** | PNG, balance corregido + premios, overlay para OBS, señales del log (muerte, ruta bloqueada, cola de login, cama médica, flota), paleta para daltonismo, test de traducciones, GitHub Actions | **Hecho en `develop`**; falta comprobarlo en Unity, compilar las builds y publicar la release (versión ya en 0.2.0) |
+| **0.3** | Atraque (autoatraque fallido, tubo ocupado), tiradas de nave del hangar, perfiles de umbrales por nave | Por hacer |
+| **0.4** | Notificaciones en la tablet, accesibilidad ampliada (tamaño de letra, teclado), instalador y firma | Por hacer; las notificaciones necesitan el paquete *Mobile Notifications* de Unity |
+| **0.5 / 1.0** | Verificación de 5.0 y acciones desde la tablet, paquete de naves aparte | Depende de CIG (5.0) |
 
-Orden de fusión recomendado en `develop`: `feature/ship-images-png` → `feature/balance-awards` → `feature/overlay`.
-Tocan archivos distintos salvo `LocTable.cs` (cada rama añade líneas al final del diccionario: puede haber que resolver
-un conflicto trivial de adyacencia).
+**Decididas y no hechas:** *perfiles por nave* exige rediseñar Ajustes (hoy los umbrales son globales y los sliders
+editan un único conjunto); *notificaciones en la tablet* no se pueden hacer sin añadir un paquete a Unity y probarlo en el
+dispositivo. Por eso van a versiones posteriores.
 
-**Pendiente de comprobar en la app (no se ha podido compilar en Unity en estas ramas; los tests .NET sí pasan):**
+**Pendiente de comprobar en la app (no se ha podido compilar en Unity; los tests .NET sí pasan):**
 - Balance: que `INGRESADO (comercio)` ya no suma ventas rechazadas y que `PREMIOS DE MISIÓN` crece con los avisos.
+- Historial: que ya no sale la cifra inflada y que las sesiones aparecen mientras analiza.
 - Overlay: que el puerto 47622 se abre al activarlo en Ajustes y que OBS lo muestra con fondo transparente.
 - Imágenes: que las fichas con PNG se ven (necesitan abrir Unity una vez para regenerar los `.meta` completos).
+- Paleta para daltonismo: que el interruptor de Ajustes cambia los colores de estado y se ve bien en la tablet.
+- Cola de login, flota y avisos de ruta bloqueada: se ven con el juego abierto (los tests usan líneas reales del log).
 
 ## 7. Límites y precauciones
 
