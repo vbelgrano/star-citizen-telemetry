@@ -1,8 +1,21 @@
 # Cambios
 
-## Sin publicar
-- Fichas de naves, con imagen 2D u holograma 3D en Vuelo y Nave (los ficheros los pone cada usuario; no se incluyen).
-- Ajuste para elegir 2D o 3D.
+## Sin publicar (0.2.0)
+- **Balance corregido:** las ventas de mercancía rechazadas por el servidor ya no cuentan como ingreso (se llegaban a
+  sumar más de 100 millones). El historial recalcula todas las sesiones al abrirse.
+- Nuevo dato **Premios de misión** (aviso "Awarded N aUEC") en Sesión, separado del comercio.
+- **Overlay para streamers:** página local para la fuente Navegador de OBS (velocidad, combustible, testigos...).
+  Desactivado por defecto; solo escucha en `127.0.0.1`.
+- Imágenes de naves en PNG de 512 px (los GIF no se cargaban).
+- Una nave sin imagen ni holograma muestra un recuadro que lo indica.
+- Historial: las sesiones aparecen según se analizan y la caché se guarda a trozos.
+- Nuevas señales del log: muerte al destruirse la nave, ruta cuántica con obstrucción, cola de entrada al juego,
+  cirugía en cama médica (solo borra las lesiones operadas) y tamaño de la flota.
+- Paleta para daltonismo en Ajustes.
+- Para desarrollo: test de cobertura de traducciones y GitHub Actions con los tests .NET.
+
+## 0.1.0 — primera versión pública
+- Fichas de naves, con imagen 2D u holograma 3D en Vuelo y Nave, y ajuste para elegir 2D o 3D.
 - Hologramas con superficies sombreadas: se reconoce mejor la forma de la nave.
 - Desacoplado vuelve a verse en Vuelo.
 - Balance por hora con la variación real del saldo (incluye misiones).
@@ -10,8 +23,6 @@
 - Datos de las fichas: rol, tamaño, tripulación y carga.
 - Sin aviso de hidrógeno a 0 % con los motores apagados.
 - VTOL atenuado con los motores apagados (el juego no actualiza el dato).
-
-## 0.1.0 — primera versión pública
 - Dashboard en siete pestañas: Vuelo, Nave, Piloto, Navegación, Sesión, Historial y Ajustes.
 - Fuente principal: API local de telemetría del juego (gRPC). Complemento: `Game.log`.
 - Avisos con umbrales configurables y sonidos suaves.
