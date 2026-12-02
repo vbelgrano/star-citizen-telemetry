@@ -88,7 +88,16 @@ namespace SCTelemetry.UI.Dashboard
             }
             float scale = Mathf.Clamp(_hub != null ? _hub.Settings.uiScale : 1f, 0.6f, 1.6f);
             if (!Mathf.Approximately(_panel.scale, scale)) _panel.scale = scale;
+
+            // Paleta para daltonismo: la clase "cb" cambia las variables de color de estado (ver Dashboard.uss)
+            if (_root != null)
+            {
+                if (_paletteRoot == null) _paletteRoot = _root.Q("root");
+                _paletteRoot?.EnableInClassList("cb", _hub != null && _hub.Settings.colorBlindPalette);
+            }
         }
+
+        private VisualElement _paletteRoot;
 
         private void OnEnable()
         {
@@ -106,6 +115,7 @@ namespace SCTelemetry.UI.Dashboard
             // Textos fijos del UXML (títulos de tarjetas, cabeceras...). Los creados por código pasan por Ui.Label/Ui.Set.
             if (_hub == null) _hub = TelemetryHub.Instance;
             if (_hub != null) Loc.Language = Loc.Parse(_hub.Settings.language);
+            if (_hub != null) _hub.ShipFuelProvider = ShipFuelFor;
             _builtLanguage = Loc.Language;
             _root.Query<TextElement>().ForEach(t => { if (!string.IsNullOrEmpty(t.text)) t.text = Loc.T(t.text); });
 
@@ -117,6 +127,7 @@ namespace SCTelemetry.UI.Dashboard
             BuildNav();
             BuildSession();
             BuildHistory();
+            BuildAway();
             BuildSettings();
             BuildNetwork();
 
@@ -132,6 +143,7 @@ namespace SCTelemetry.UI.Dashboard
             if (Loc.Language != _builtLanguage) { Rebuild(); return; }
             ConfigurePanel();
             float now = Time.unscaledTime;
+            TickAway(now);
 
             if (now >= _nextBlink)
             {
@@ -254,6 +266,13 @@ namespace SCTelemetry.UI.Dashboard
             RefreshSoundPill();
 
             var s = _hub.State;
+            // Cola de entrada al juego: el servidor la repite cada pocos minutos; pasado un rato se da por terminada
+            if (s?.LoginQueueUtc != null && s.LoginQueuePosition.HasValue && s.LoginQueueEtaSeconds.HasValue
+                && (DateTime.UtcNow - s.LoginQueueUtc.Value).TotalMinutes < 5 && _hub.Mode == TelemetrySourceMode.Live)
+            {
+                Ui.Set(_sessionTime, $"En cola: puesto {s.LoginQueuePosition.Value:N0} · ~{Duration(TimeSpan.FromSeconds(s.LoginQueueEtaSeconds.Value))}");
+                return;
+            }
             if (s?.SessionStartedUtc != null && _hub.Mode == TelemetrySourceMode.Live)
             {
                 var span = DateTime.UtcNow - s.SessionStartedUtc.Value;
@@ -436,6 +455,13 @@ namespace SCTelemetry.UI.Dashboard
             t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes:00} min" : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes} min" : $"{t.Seconds} s";
 
         /// <summary>Severidad para algo "malo cuando baja" con los umbrales dados.</summary>
+        /// <summary>Autonomía propia de la ficha de la nave (0 = la de Ajustes).</summary>
+        private static (float warn, float crit) ShipFuelFor(string className)
+        {
+            var ship = string.IsNullOrEmpty(className) ? null : SCTelemetry.UI.Ships.ShipCatalog.Find(className);
+            return ship == null ? default : (ship.fuelMinutesWarn, ship.fuelMinutesCrit);
+        }
+
         private static Severity Low(float ratio, float warn, float crit) => AlertThresholds.Low(ratio, warn, crit).ToSeverity();
     }
 }

@@ -54,6 +54,11 @@ namespace SCTelemetry.Telemetry.Parsing
             p.Add(new VehicleControlReleasedRule());
             p.Add(new VehicleDestroyedRule());
             p.Add(new ActorDeathRule());
+            p.Add(new ActorDiedInVehicleRule());
+            p.Add(new RouteObstructedRule());
+            p.Add(new LoginQueueRule());
+            p.Add(new MedBedSurgeryRule());
+            p.Add(new VehicleListRule());
             p.Add(new QuantumTargetSelectedRule());
             p.Add(new QuantumRouteCalculatedRule());
             p.Add(new QuantumRouteReadyRule());
@@ -69,6 +74,8 @@ namespace SCTelemetry.Telemetry.Parsing
             p.Add(new CommodityTradeRule(TradeDirection.Sell));
             p.Add(new ShopTransactionResultRule("CEntityComponentShopUIProvider::RmShopFlowResponse"));
             p.Add(new ShopTransactionResultRule("CEntityComponentShoppingProvider::RmShopFlowResponse"));
+            // Las ventas de mercancía que fallan (p. ej. InvalidQuantityError) solo se anuncian aquí, nivel [Error]
+            p.Add(new ShopTransactionResultRule("CEntityComponentCommodityUIProvider::RmToken_CommodityTransactionResponse"));
             return p;
         }
 

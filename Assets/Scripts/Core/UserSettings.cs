@@ -44,6 +44,9 @@ namespace SCTelemetry.Core
         [Tooltip("Naves como imagen 2D en lugar del holograma 3D")]
         public bool shipsAsImage;
 
+        [Tooltip("Colores de estado seguros para daltonismo (azul, amarillo y naranja en vez de verde, ámbar y rojo)")]
+        public bool colorBlindPalette;
+
         /// <summary>Tamaño de la interfaz (1 = normal). Multiplica la escala del panel.</summary>
         [Range(0.6f, 1.6f)] public float uiScale = 1f;
 
@@ -55,6 +58,11 @@ namespace SCTelemetry.Core
         /// <summary>PIN de las tablets. Se genera uno aleatorio de 6 cifras la primera vez.</summary>
         public string tabletPin = "";
         public bool tabletPinGenerated;
+
+        [Header("Overlay para streamers (PC)")]
+        /// <summary>Página local para OBS (solo 127.0.0.1). Desactivado por defecto.</summary>
+        public bool overlayEnabled;
+        [Range(1024, 65535)] public int overlayPort = 47622;
 
         [Header("Juego")]
         /// <summary>Carpeta del juego (StarCitizen, la del canal LIVE o el Game.log). Vacío = detectar automáticamente.</summary>

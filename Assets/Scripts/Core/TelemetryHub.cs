@@ -140,6 +140,7 @@ namespace SCTelemetry.Core
             Settings.partyNames = old.partyNames;
             Settings.gamePath = old.gamePath;
             SaveSettings();
+            ApplyOverlaySettings();
         }
 
         /// <summary>Pone (o quita, con nombre vacío) el nombre de un compañero de party y lo guarda.</summary>
@@ -194,6 +195,12 @@ namespace SCTelemetry.Core
 
         private static readonly TimeSpan LiveFreshness = TimeSpan.FromSeconds(2);
 
+        /// <summary>
+        /// La interfaz lo rellena: autonomía propia (aviso, crítico en minutos) de la nave con esa clase, o (0, 0) si su
+        /// ficha no la define. Core no conoce las fichas (están en UI).
+        /// </summary>
+        public Func<string, (float warn, float crit)> ShipFuelProvider { get; set; }
+
         private void EvaluateAlerts()
         {
             if (Time.unscaledTime < _nextAlertEval) return;
@@ -203,6 +210,9 @@ namespace SCTelemetry.Core
             bool vehicleFresh = streaming && !LiveTelemetrySnapshot.IsStale(Live.VehicleUtc, LiveFreshness, now);
             bool actorFresh = streaming && !LiveTelemetrySnapshot.IsStale(Live.ActorUtc, LiveFreshness, now);
             Thresholds.AltitudeInFeet = Settings.altitudeInFeet;
+            var fuel = ShipFuelProvider?.Invoke(State?.CurrentVehicle?.ClassName) ?? default;
+            Thresholds.ShipFuelMinutesWarn = fuel.warn;
+            Thresholds.ShipFuelMinutesCrit = fuel.crit;
             Loc.Language = Loc.Parse(Settings.language);
             _alerts = Thresholds.Evaluate(Live, Trends, State, vehicleFresh, actorFresh);
             AlertsUpdated?.Invoke(_alerts);
@@ -288,6 +298,7 @@ namespace SCTelemetry.Core
                 EnsureTabletPin();
                 if (role == TelemetryRole.Host && Settings.tabletsEnabled) StartRelayServer();
                 StartLive();
+                if (Settings.overlayEnabled) StartOverlay();
             }
             if (enableGameLog || role == TelemetryRole.Remote)
                 StartSource();
@@ -385,6 +396,7 @@ namespace SCTelemetry.Core
             StopSource();
             StopRemote();
             StopRelayServer();
+            StopOverlay();
         }
 
         private void OnDestroy()
@@ -425,6 +437,50 @@ namespace SCTelemetry.Core
         {
             RelayServer?.Stop();
             RelayServer = null;
+        }
+
+        // ═══════════════════════ Overlay para streamers ═══════════════════════
+
+        /// <summary>Servidor local (127.0.0.1) de la página del overlay para OBS; null si está desactivado.</summary>
+        public OverlayServer Overlay { get; private set; }
+        private float _nextOverlay;
+
+        /// <summary>Aplica el ajuste del overlay (activar, puerto) sin tocar el resto de fuentes.</summary>
+        public void ApplyOverlaySettings()
+        {
+            StopOverlay();
+            if (role != TelemetryRole.Remote && Settings.overlayEnabled) StartOverlay();
+        }
+
+        private void StartOverlay()
+        {
+            try
+            {
+                Overlay = new OverlayServer(Settings.overlayPort);
+                Overlay.Error += ex => _errors.Enqueue("Overlay: " + ex.Message);
+                Overlay.Start();
+                Debug.Log($"[Telemetry] Overlay para OBS en {Overlay.Url} (solo este PC)");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Telemetry] No se pudo abrir el puerto {Settings.overlayPort} del overlay: {ex.Message}");
+                Overlay = null;
+            }
+        }
+
+        private void StopOverlay()
+        {
+            Overlay?.Stop();
+            Overlay = null;
+        }
+
+        private void PublishOverlay()
+        {
+            if (Overlay == null || Time.unscaledTime < _nextOverlay) return;
+            _nextOverlay = Time.unscaledTime + 0.2f;
+            bool streaming = LiveState == LiveConnectionState.Streaming;
+            bool fresh = streaming && !LiveTelemetrySnapshot.IsStale(Live.VehicleUtc, LiveFreshness, DateTime.UtcNow);
+            Overlay.SetPayload(OverlayData.Build(Live, State, streaming, fresh, Settings.speedInKmh, Settings.altitudeInFeet));
         }
 
         // ═══════════════════════ Remote: tablet ═══════════════════════
@@ -703,6 +759,7 @@ namespace SCTelemetry.Core
         {
             while (_errors.TryDequeue(out var err))
                 Debug.Log("[Telemetry] " + err);
+            PublishOverlay();
 
             if (_fetchRemoteHistory)
             {

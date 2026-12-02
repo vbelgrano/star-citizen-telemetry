@@ -32,6 +32,8 @@ Panel de telemetría en tiempo real para **Star Citizen**, para el PC o para una
   combate, registro de actividad y el resumen de todas tus sesiones.
 - **Avisos** en ámbar y rojo con umbrales configurables y **sonidos suaves** (altura baja, combustible, misil…).
 - **Modo tablet:** el PC reenvía los datos a una tablet Android de tu red wifi.
+- **Overlay para streamers (opcional):** una página local para la fuente *Navegador* de OBS, con fondo transparente
+  (velocidad, combustible, testigos…). Ver [docs/OVERLAY.md](docs/OVERLAY.md).
 - Español e inglés.
 
 ## ¿Es seguro?
@@ -41,6 +43,8 @@ Panel de telemetría en tiempo real para **Star Citizen**, para el PC o para una
 - El modo tablet abre el puerto **47621** solo en tu red local y pide un **PIN de 6 cifras** que se genera al instalar
   (Ajustes → Tablets). El PIN no viaja por la red y tras 5 intentos fallidos se bloquea un minuto. Las tablets reciben
   datos de solo lectura. Si no usas tablet, desactívalo en Ajustes y el puerto queda cerrado.
+- El overlay para OBS viene **desactivado**. Si lo activas, abre el puerto **47622** solo en `127.0.0.1` (nada sale
+  del PC) y no incluye datos personales (ni nombre, ni saldo, ni grupo).
 - El código es abierto: puedes revisarlo y compilarlo tú mismo.
 
 ## Requisitos
@@ -130,7 +134,8 @@ warnings, gentle audio alerts, a session history and an optional Android tablet 
 **Is it safe?** It is read-only. It uses the game's own local telemetry API (`127.0.0.1:2942`) and the game's
 `Game.log`. It does not modify game files, inject into the game or send your game data to any server. Tablet mode only
 listens on your local network (port 47621) and requires a 6-digit PIN (Settings → Tablets) that never travels over
-the network; it can be switched off entirely. The source code is open.
+the network; it can be switched off entirely. The optional OBS overlay is off by default; when enabled it only
+listens on `127.0.0.1` (port 47622) and contains no personal data. The source code is open.
 
 **Install (PC):**
 1. Enable the game's API once: run `setx GRPC_CLIENT_SERVER_ENABLED true` in PowerShell, then fully quit and reopen

@@ -14,6 +14,22 @@
     --off: rgb(70, 84, 100);
 }
 
+/* Paleta para daltonismo (Okabe-Ito): azul = bien, amarillo = aviso, naranja rojizo = crítico. Ajustes → Paleta para daltonismo. */
+.cb {
+    --ok: rgb(86, 180, 233);
+    --warn: rgb(240, 228, 66);
+    --crit: rgb(213, 94, 0);
+}
+.cb .chip.ok { background-color: rgba(86, 180, 233, 0.14); }
+.cb .chip.warn { background-color: rgba(240, 228, 66, 0.14); }
+.cb .chip.crit { background-color: rgba(213, 94, 0, 0.55); }
+.cb .pill.ok { background-color: rgba(86, 180, 233, 0.12); }
+.cb .pill.warn { background-color: rgba(240, 228, 66, 0.12); }
+.cb .tile.ok { background-color: rgba(86, 180, 233, 0.10); }
+.cb .annun.ok { border-color: rgba(86, 180, 233, 0.5); }
+.cb .cat-Combat { background-color: rgb(213, 94, 0); }
+.cb .cat-Location { background-color: rgb(86, 180, 233); }
+
 .root {
     flex-grow: 1;
     background-color: var(--bg);
@@ -223,7 +239,28 @@
 
 /* ── Historial ── */
 .dialog-wide { width: 1100px; height: 85%; }
-.history-list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 40px; margin-top: 2px; }
+.history-list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 100px; margin-top: 2px; }
+/* Historial: arriba, datos a la izquierda y cuaderno de a bordo a la derecha; debajo, la lista de sesiones */
+.history-top-row { flex-direction: row; flex-shrink: 0; flex-grow: 0; min-height: 200px; margin-bottom: 6px; }
+.history-col { flex-direction: column; min-width: 0; overflow: hidden; }
+/* Sin encogerse: si faltara altura se recorta por abajo, pero los bloques no se pisan */
+.history-col-stats > * { flex-shrink: 0; }
+.history-col-stats .stats { flex-shrink: 0; }
+.history-col-stats .list-sub { font-size: 10px; margin-top: 2px; }
+/* Cifras más compactas para que quepan resumen, rentabilidad y mejores naves sin recortes */
+.history-col-stats .istat { margin-bottom: 2px; }
+.history-col-stats .stat-label { font-size: 8px; }
+.history-col-stats .stat-value { font-size: 14px; }
+.history-col-stats .stat-unit { font-size: 9px; }
+.history-col-stats .istat-icon { width: 16px; height: 16px; margin-right: 5px; }
+.history-col-stats .section-label { margin-top: 2px; margin-bottom: 1px; }
+.history-col-stats { flex-grow: 3; flex-basis: 0; margin-right: 8px; }
+.history-col-journal {
+    flex-grow: 2; flex-basis: 0; padding: 6px 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--line); border-radius: 6px;
+}
+.history-journal-scroll { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+.journal-text { font-size: 11px; color: var(--text); white-space: normal; }
 .hist-row { flex-direction: row; align-items: center; padding: 0 2px; min-height: 28px; flex-shrink: 0; border-bottom-width: 1px; border-color: rgba(38, 52, 68, 0.6); }
 .hist-head > Label { color: var(--muted); font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; }
 .hist-row > Label { overflow: hidden; }
@@ -484,3 +521,40 @@
 .card > .ship-view { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; overflow: hidden; margin-top: 4px; }
 .ship-img { flex-grow: 1; flex-shrink: 1; min-height: 0; -unity-background-scale-mode: scale-to-fit; }
 .ship-noart { margin: auto; max-width: 90%; padding: 10px 14px; border-width: 1px; border-color: var(--line); border-radius: 6px; color: var(--muted); font-size: 12px; -unity-text-align: middle-center; white-space: normal; }
+
+
+/* ── Interruptores y deslizadores de Ajustes (tema HUD, no el aspecto por defecto) ── */
+.setting-toggle > .unity-base-field__label, .setting-toggle > Label.unity-toggle__label { min-width: 0; width: auto; flex-grow: 1; flex-shrink: 1; white-space: normal; }
+.setting-toggle { flex-direction: row-reverse; justify-content: flex-end; align-items: center; }
+.setting-toggle .unity-toggle__input {
+    flex-grow: 0; flex-shrink: 0; width: 32px; height: 16px; margin: 0 8px 0 0; padding: 0;
+    flex-direction: row; align-items: center;
+    background-color: var(--bg); border-width: 1px; border-color: var(--line); border-radius: 8px;
+    transition-property: border-color, background-color; transition-duration: 0.12s;
+}
+.setting-toggle .unity-toggle__checkmark {
+    width: 10px; height: 10px; margin: 0 0 0 2px; border-radius: 5px; border-width: 0;
+    background-image: none; background-color: var(--muted);
+    translate: 0 0; transition-property: translate, background-color; transition-duration: 0.12s;
+}
+.setting-toggle .unity-toggle__input:hover { border-color: var(--accent); }
+.setting-toggle .unity-toggle__input:checked { border-color: var(--accent); background-color: rgba(64, 196, 255, 0.18); }
+.setting-toggle .unity-toggle__input:checked > .unity-toggle__checkmark { background-image: none; background-color: var(--accent); translate: 16px 0; }
+
+.setting-slider .unity-base-slider__tracker {
+    height: 4px; background-color: var(--panel-2); border-width: 1px; border-color: var(--line); border-radius: 3px;
+}
+.setting-slider .unity-base-slider__dragger {
+    width: 14px; height: 14px; border-radius: 7px;
+    background-color: var(--accent); border-width: 2px; border-color: var(--bg);
+}
+.setting-slider:hover .unity-base-slider__dragger { background-color: rgb(140, 224, 255); }
+.setting-slider:focus .unity-base-slider__dragger { border-color: var(--accent); background-color: var(--bg); }
+
+/* ── Mientras no mirabas ── */
+.away-banner {
+    flex-direction: row; align-items: flex-start; flex-shrink: 0; display: none;
+    margin-bottom: 6px; padding: 6px 10px;
+    background-color: rgba(64, 196, 255, 0.10); border-width: 1px; border-color: var(--accent); border-radius: 6px;
+}
+.away-text { flex-grow: 1; flex-shrink: 1; color: var(--text); font-size: 11px; white-space: normal; }

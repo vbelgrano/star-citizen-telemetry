@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SCTelemetry.Telemetry.History;
 using SCTelemetry.Telemetry.Localization;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace SCTelemetry.UI.Dashboard
@@ -9,11 +10,12 @@ namespace SCTelemetry.UI.Dashboard
     /// <summary>Pestaña HISTORIAL: sesiones pasadas (logbackups del PC; en la tablet, pedidas al PC).</summary>
     public sealed partial class DashboardController
     {
-        private Label _historyStatus, _historyTop;
-        private VisualElement _historyTotals;
+        private Label _historyStatus, _historyTop, _historyJournal;
+        private VisualElement _historyTotals, _historyRates;
         private ListView _historyList;
         private readonly List<SessionSummary> _historyItems = new List<SessionSummary>();
         private int _historyShownCount = -1;
+        private string _journalText;
         private bool _historyWasLoading;
 
         private void ResetHistoryView() => _historyShownCount = -1;
@@ -23,6 +25,8 @@ namespace SCTelemetry.UI.Dashboard
             _historyStatus = _root.Q<Label>("history-status");
             _historyTop = _root.Q<Label>("history-top");
             _historyTotals = _root.Q("history-totals");
+            _historyRates = _root.Q("history-rates");
+            _historyJournal = _root.Q<Label>("history-journal");
             _historyList = _root.Q<ListView>("history-list");
             if (_historyList == null) return;
             _historyStatus.enableRichText = false;
@@ -33,7 +37,31 @@ namespace SCTelemetry.UI.Dashboard
             _historyList.fixedItemHeight = 30;
             _historyList.horizontalScrollingEnabled = false;
             ConfigureTouchScroll(_historyList);
-            _historyList.selectionType = SelectionType.None;
+            _historyList.selectionType = SelectionType.Single;
+            if (_historyJournal != null)
+            {
+                _historyJournal.enableRichText = false;
+                _historyJournal.style.whiteSpace = WhiteSpace.Normal;
+                Ui.Set(_historyJournal, "Toca una sesión para ver su cuaderno de a bordo.");
+                _historyList.selectionChanged += items =>
+                {
+                    var s = items?.OfType<SessionSummary>().FirstOrDefault();
+                    if (s == null) return;
+                    _journalText = SessionJournal.Write(s);
+                    Ui.Set(_historyJournal, _journalText);
+                    var c = _root.Q<Button>("history-copy");
+                    if (c != null) c.text = Loc.T("Copiar");
+                    var sv = _root.Q<ScrollView>("history-summary");
+                    if (sv != null) sv.scrollOffset = Vector2.zero;
+                };
+                var copy = _root.Q<Button>("history-copy");
+                if (copy != null) copy.clicked += () =>
+                {
+                    if (string.IsNullOrEmpty(_journalText)) return;
+                    GUIUtility.systemCopyBuffer = _journalText;
+                    copy.text = Loc.T("Copiado");
+                };
+            }
             _historyList.itemsSource = _historyItems;
             _historyList.makeItem = () =>
             {
@@ -66,6 +94,12 @@ namespace SCTelemetry.UI.Dashboard
             };
         }
 
+        private static string ShipStatLine(ShipStat v)
+        {
+            string net = v.Hours > 0.05 ? (v.NetPerHour >= 0 ? "+" : "-") + System.Math.Abs(v.NetPerHour).ToString("N0", Es) : "·";
+            return $"{v.Name} · {v.Hours.ToString("N1", Es)} h · {net}";
+        }
+
         private void RefreshHistoryPage()
         {
             if (_historyList == null) return;
@@ -75,22 +109,27 @@ namespace SCTelemetry.UI.Dashboard
                 Ui.Set(_historyStatus, "Historial no disponible.");
                 return;
             }
-            if (h.IsLoading)
-            {
-                Ui.Set(_historyStatus, $"Analizando sesiones… {h.Progress * 100f:0}%");
-                _historyWasLoading = true;
-                return;
-            }
-
+            // Mientras analiza se van mostrando las sesiones ya listas (la primera vez, o tras cambiar la caché, son muchas)
+            bool loading = h.IsLoading;
             var sessions = h.Sessions;
-            if (!_historyWasLoading && _historyShownCount == sessions.Count) return;
-            _historyWasLoading = false;
+            if (loading)
+            {
+                Ui.Set(_historyStatus, $"Analizando sesiones… {h.Progress * 100f:0}% · {sessions.Count} listas");
+                _historyWasLoading = true;
+                if (sessions.Count == _historyShownCount) return;
+            }
+            else
+            {
+                if (!_historyWasLoading && _historyShownCount == sessions.Count) return;
+                _historyWasLoading = false;
+            }
             _historyShownCount = sessions.Count;
 
             var t = h.ComputeTotals();
-            Ui.Set(_historyStatus, sessions.Count == 0
-                ? (h.LastError ?? "No se han encontrado logs guardados (carpeta logbackups).")
-                : $"{t.Sessions} sesiones · {t.UniverseSessions} en el universo persistente" + (h.LastError != null ? $" · aviso: {h.LastError}" : ""));
+            if (!loading)
+                Ui.Set(_historyStatus, sessions.Count == 0
+                    ? (h.LastError ?? "No se han encontrado logs guardados (carpeta logbackups).")
+                    : $"{t.Sessions} sesiones · {t.UniverseSessions} en el universo persistente" + (h.LastError != null ? $" · aviso: {h.LastError}" : ""));
 
             _historyTotals.Clear();
             new IconStat(_historyTotals, IconKind.Clock, "TIEMPO DE JUEGO", "h").Set(t.PlayTime.TotalHours.ToString("N1", Es), Severity.On);
@@ -100,8 +139,16 @@ namespace SCTelemetry.UI.Dashboard
             new IconStat(_historyTotals, IconKind.Money, "INGRESADO (comercio)", "aUEC").Set(t.Earned.ToString("N0", Es), Severity.Ok);
             new IconStat(_historyTotals, IconKind.Hull, "NAVES PERDIDAS").Set(t.OwnVehiclesLost.ToString("N0", Es), t.OwnVehiclesLost > 0 ? Severity.Warn : Severity.Ok);
 
+            // Rentabilidad: aUEC por hora de juego en el universo persistente (los ingresos solo se conocen por el log)
+            _historyRates.Clear();
+            new IconStat(_historyRates, IconKind.Money, "COMERCIO / HORA", "aUEC/h").Set(t.CommercePerHour.ToString("N0", Es), Severity.On);
+            new IconStat(_historyRates, IconKind.Mission, "PREMIOS DE MISIÓN / HORA", "aUEC/h").Set(t.AwardsPerHour.ToString("N0", Es), Severity.On);
+            new IconStat(_historyRates, IconKind.Money, "BALANCE / HORA", "aUEC/h").Set(t.NetPerHour.ToString("N0", Es), t.NetPerHour >= 0 ? Severity.Ok : Severity.Warn);
+
+            var best = t.BestSession;
             Ui.Set(_historyTop,
-                (t.TopVehicles.Count > 0 ? "Naves más usadas: " + string.Join(" · ", t.TopVehicles.Select(v => $"{v.name} ({v.sessions})")) : "") +
+                (best != null ? Loc.T($"Mejor sesión: {best.StartUtc.ToLocalTime().ToString("dd/MM", Es)} · {best.Net.ToString("N0", Es)} aUEC") + "\n" : "") +
+                (t.ShipStats.Count > 0 ? Loc.T("Naves más usadas (horas · aUEC/h):") + "\n" + string.Join("\n", t.ShipStats.Take(3).Select(v => ShipStatLine(v))) : "") +
                 (t.TopLocations.Count > 0 ? "\nLugares más visitados: " + string.Join(" · ", t.TopLocations.Select(v => $"{v.name} ({v.sessions})")) : ""));
 
             _historyItems.Clear();

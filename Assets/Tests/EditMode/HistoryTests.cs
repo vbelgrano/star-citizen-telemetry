@@ -47,6 +47,78 @@ namespace SCTelemetry.Tests
             CollectionAssert.AreEqual(new[] { "Lorville", "Orison" }, s.Locations);
         }
 
+        [Test]
+        public void Journal_WritesLines_InBothLanguages()
+        {
+            var t0 = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
+            var s = new SessionSummary
+            {
+                StartUtc = t0, EndUtc = t0.AddMinutes(95), EnteredUniverse = true, QuantumJumps = 3,
+                MissionsAccepted = 4, MissionsCompleted = 3, MissionsFailed = 1,
+                Earned = 12000, Spent = 2000, Awards = 5000, Deaths = 1,
+                Vehicles = { "Drake Cutlass" }, Locations = { "Lorville" },
+            };
+            var prev = SCTelemetry.Telemetry.Localization.Loc.Language;
+            try
+            {
+                SCTelemetry.Telemetry.Localization.Loc.Language = SCTelemetry.Telemetry.Localization.UiLanguage.Spanish;
+                var es = SessionJournal.Write(s);
+                StringAssert.Contains("Duración: 1 h 35 min", es);
+                StringAssert.Contains("Misiones: 3 completadas de 4 aceptadas, 1 falladas", es);
+                StringAssert.Contains("Balance: +15.000 aUEC", es);
+                StringAssert.Contains("Muertes: 1", es);
+
+                SCTelemetry.Telemetry.Localization.Loc.Language = SCTelemetry.Telemetry.Localization.UiLanguage.English;
+                var en = SessionJournal.Write(s);
+                StringAssert.Contains("Duration: 1 h 35 min", en);
+                StringAssert.Contains("Missions: 3 completed of 4 accepted, 1 failed", en);
+                StringAssert.Contains("Trade: earned", en);
+                StringAssert.Contains("Deaths: 1", en);
+                StringAssert.DoesNotContain("Duración", en);
+            }
+            finally { SCTelemetry.Telemetry.Localization.Loc.Language = prev; }
+        }
+
+        [Test]
+        public void ShipStats_SplitSessionsAmongShips_AndSortByHours()
+        {
+            var t0 = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
+            SessionSummary S(int h, double earned, params string[] ships)
+            {
+                var x = new SessionSummary { StartUtc = t0, EndUtc = t0.AddHours(h), EnteredUniverse = true, Earned = earned };
+                x.Vehicles.AddRange(ships);
+                return x;
+            }
+            var h2 = new SessionHistory(null);
+            h2.SetSessions(new[] { S(4, 40000, "Cutlass"), S(2, 10000, "Cutlass", "Golem"), S(1, 0, "Golem") });
+            var st = h2.ComputeTotals().ShipStats;
+            Assert.AreEqual("Cutlass", st[0].Name);
+            Assert.AreEqual(5, st[0].Hours, 1e-9, "4 h + la mitad de 2 h");
+            Assert.AreEqual(45000, st[0].Net, 1e-6);
+            Assert.AreEqual(2, st[1].Sessions);
+            Assert.AreEqual(2, st[1].Hours, 1e-9);
+        }
+
+        [Test]
+        public void Totals_PerHourUsesUniverseTimeOnly_AndPicksBestSession()
+        {
+            var t0 = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
+            var sessions = new[]
+            {
+                new SessionSummary { StartUtc = t0, EndUtc = t0.AddHours(2), EnteredUniverse = true, Earned = 40000, Awards = 20000, Spent = 10000 },
+                new SessionSummary { StartUtc = t0.AddDays(1), EndUtc = t0.AddDays(1).AddHours(2), EnteredUniverse = true, Earned = 0, Awards = 0, Spent = 1000 },
+                new SessionSummary { StartUtc = t0.AddDays(2), EndUtc = t0.AddDays(2).AddHours(5), EnteredUniverse = false },
+            };
+            var h = new SessionHistory(null);
+            h.SetSessions(sessions);
+            var tot = h.ComputeTotals();
+            Assert.AreEqual(4, tot.UniversePlayTime.TotalHours, 1e-9, "El menú no cuenta");
+            Assert.AreEqual(10000, tot.CommercePerHour, 1e-6);
+            Assert.AreEqual(5000, tot.AwardsPerHour, 1e-6);
+            Assert.AreEqual(12250, tot.NetPerHour, 1e-6, "(40000 + 20000 - 10000 - 1000) / 4 h");
+            Assert.AreEqual(t0, tot.BestSession.StartUtc);
+        }
+
         [TestCase(@"C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\logbackups\Game Build(1).log", "LIVE")]
         [TestCase(@"C:\Program Files\Roberts Space Industries\StarCitizen\PTU\Game.log", "PTU")]
         [TestCase("/home/x/StarCitizen/LIVE/logbackups/Game.log", "LIVE")]

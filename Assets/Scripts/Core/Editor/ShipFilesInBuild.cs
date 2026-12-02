@@ -10,15 +10,14 @@ using UnityEngine;
 namespace SCTelemetry.Core.Editor
 {
     /// <summary>
-    /// Para builds de uso PERSONAL (PC y tablet): mete en la build las imágenes y hologramas que usan las fichas.
-    /// Desactivado por defecto porque no hay permiso para publicarlos. La build lleva al lado un fichero marcador y
-    /// Tools/Publish/package_release.py se niega a empaquetarla.
+    /// Mete en la build (PC y tablet) las imágenes y hologramas que usan las fichas de naves. Desactivado por defecto:
+    /// márcalo para las builds que quieras con naves (el autor tiene permiso para publicarlas).
     /// </summary>
     public sealed class ShipFilesInBuild : IPreprocessBuildWithReport, IPostprocessBuildWithReport
     {
-        private const string Menu = "SC Telemetry/Incluir naves en las builds (solo uso personal)";
+        private const string Menu = "SC Telemetry/Incluir naves en las builds";
         private const string Folder = "Assets/ShipFilesLocal"; // ignorada por git
-        private const string Marker = "NO_PUBLICAR_lleva_naves.txt";
+        private const string OldMarker = "NO_PUBLICAR_lleva_naves.txt"; // ya no se crea; se borra de builds antiguas
 
         private static string Key => "SCTelemetry.ShipFilesInBuild:" + Application.dataPath;
         private static bool Enabled => EditorPrefs.GetBool(Key, false);
@@ -59,7 +58,7 @@ namespace SCTelemetry.Core.Editor
                     Path.Combine(project, "holo", name + ".holo"), Path.Combine(HoloRenderer.Folder, name + ".holo"));
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            Debug.LogWarning($"La build incluye {copied} ficheros de naves: es de uso personal, no la publiques.");
+            Debug.Log($"La build incluye {copied} ficheros de naves.");
         }
 
         public void OnPostprocessBuild(BuildReport report)
@@ -67,9 +66,8 @@ namespace SCTelemetry.Core.Editor
             var output = Path.GetDirectoryName(report.summary.outputPath);
             if (!string.IsNullOrEmpty(output) && Directory.Exists(output))
             {
-                var marker = Path.Combine(output, Marker);
-                if (Enabled) File.WriteAllText(marker, "Esta build incluye imágenes y hologramas de naves sin permiso de publicación.\n");
-                else if (File.Exists(marker)) File.Delete(marker);
+                var old = Path.Combine(output, OldMarker);
+                if (File.Exists(old)) File.Delete(old);
             }
             Remove();
         }

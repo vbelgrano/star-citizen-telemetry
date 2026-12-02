@@ -204,7 +204,16 @@ namespace SCTelemetry.Telemetry.Localization
             // ── Ajustes ──
             ["SONIDO "] = "SOUND ", ["Avisos sonoros activados"] = "Sound alerts enabled", ["Volumen"] = "Volume",
             ["QUÉ SUENA"] = "WHAT PLAYS", ["Altura sobre el suelo"] = "Height above ground", ["Combustible"] = "Fuel",
+            ["Paleta para daltonismo (azul, amarillo y naranja)"] = "Colour-blind palette (blue, yellow and orange)",
             ["Nave (G, boost, casco, escudos)"] = "Ship (G, boost, hull, shields)", ["Testigos de cabina (misil, impacto...)"] = "Cockpit warning lights (missile, hit...)",
+            // Overlay para streamers (Ajustes)
+            ["OVERLAY PARA STREAMERS"] = "STREAMER OVERLAY", ["Overlay para OBS (página local)"] = "OBS overlay (local page)",
+            ["Desactivado: no se abre ningún puerto."] = "Off: no port is opened.", ["Copiar enlace"] = "Copy link",
+            ["En OBS: Fuente → Navegador, pega el enlace y marca fondo transparente. Solo es accesible desde este PC y no incluye datos personales."] =
+                "In OBS: Source → Browser, paste the link and enable a transparent background. It is only reachable from this PC and has no personal data.",
+            ["Opciones al final del enlace: ?scale=1.5 y ?items=ship,speed,alt,fuel,qfuel,boost,g,shields,hull,lights,quantum,loc"] =
+                "Options at the end of the link: ?scale=1.5 and ?items=ship,speed,alt,fuel,qfuel,boost,g,shields,hull,lights,quantum,loc",
+            ["No se pudo abrir el puerto (¿en uso?). Cambia overlayPort en settings.json."] = "Could not open the port (in use?). Change overlayPort in settings.json.",
             ["Constantes del personaje"] = "Character vitals", ["Eventos (llegada cuántica, contrato, muerte)"] = "Events (quantum arrival, contract, death)",
             ["PROBAR SONIDOS"] = "TEST SOUNDS", ["Probar: suave (altura baja, aviso)"] = "Test: soft (low altitude, warning)",
             ["Probar: doble (altura muy baja)"] = "Test: double (very low altitude)", ["Probar: descendente (combustible, constantes)"] = "Test: falling (fuel, vitals)",
@@ -284,6 +293,14 @@ namespace SCTelemetry.Telemetry.Localization
             ["toca para ponerle nombre"] = "tap to set a name", ["debería estar al llegar"] = "should be there on arrival",
             ["Aproximada (según el viaje cuántico)"] = "Approximate (based on quantum travel)",
             ["Sin imagen ni holograma para esta nave"] = "No image or hologram for this ship",
+            ["Lesiones tratadas"] = "Injuries treated", ["cabeza"] = "head", ["torso"] = "torso",
+            ["brazo izquierdo"] = "left arm", ["brazo derecho"] = "right arm",
+            ["pierna izquierda"] = "left leg", ["pierna derecha"] = "right leg",
+            ["INGRESADO (comercio)"] = "EARNED (trading)", ["PREMIOS DE MISIÓN"] = "MISSION REWARDS",
+            ["Universo persistente"] = "Persistent universe", ["Solo menú"] = "Menu only", ["Cuaderno de a bordo"] = "Logbook", ["Copiar"] = "Copy", ["Copiado"] = "Copied", ["Toca una sesión para ver su cuaderno de a bordo."] = "Tap a session to see its logbook.",
+            ["RESUMEN"] = "SUMMARY", ["RENTABILIDAD (por hora en el universo)"] = "PROFITABILITY (per hour in the universe)", ["CUADERNO DE A BORDO"] = "LOGBOOK",
+            ["Naves más usadas (horas · aUEC/h):"] = "Most used ships (hours · aUEC/h):",
+            ["COMERCIO / HORA"] = "TRADE / HOUR", ["PREMIOS DE MISIÓN / HORA"] = "MISSION REWARDS / HOUR", ["BALANCE / HORA"] = "BALANCE / HOUR",
         };
 
         /// <summary>Plantillas: {0}, {1}… son huecos (que a su vez se intentan traducir).</summary>
@@ -293,6 +310,22 @@ namespace SCTelemetry.Telemetry.Localization
             ("{0}: aviso", "{0}: warning"), ("{0}: crítico", "{0}: critical"), ("Se guardan en: {0}", "Saved in: {0}"),
             // Barra superior
             ("Sesión {0}", "Session {0}"),
+            ("Mejor sesión: {0} · {1} aUEC", "Best session: {0} · {1} aUEC"),
+            // Cuaderno de a bordo
+            ("Mientras no mirabas (hace {0}):", "While you were away ({0} ago):"), ("Lesiones nuevas: {0}", "New injuries: {0}"),
+            ("{0} (×{1})", "{0} (×{1})"),
+            ("Duración: {0}", "Duration: {0}"), ("Naves: {0}", "Ships: {0}"), ("Lugares: {0}", "Places: {0}"),
+            ("Saltos cuánticos: {0}", "Quantum jumps: {0}"),
+            ("Misiones: {0} completadas de {1} aceptadas, {2} falladas", "Missions: {0} completed of {1} accepted, {2} failed"),
+            ("Misiones: {0} completadas de {1} aceptadas", "Missions: {0} completed of {1} accepted"),
+            ("Comercio: ingresado {0} aUEC, gastado {1} aUEC", "Trade: earned {0} aUEC, spent {1} aUEC"),
+            ("Premios de misión: {0} aUEC", "Mission rewards: {0} aUEC"), ("Balance: {0} aUEC", "Balance: {0} aUEC"),
+            ("Muertes: {0}", "Deaths: {0}"), ("Naves propias perdidas: {0}", "Own ships lost: {0}"),
+            ("En cola: puesto {0} · ~{1}", "In queue: position {0} · ~{1}"),
+            ("{0} naves en tu flota", "{0} ships in your fleet"),
+            ("Has muerto al destruirse {0}", "You died when {0} was destroyed"),
+            ("Ruta de {0} a {1}: obstrucción, se rodea", "Route from {0} to {1}: obstruction, going around"),
+            ("Cirugía en cama médica: {0}", "Med bed surgery: {0}"),
             ("Tablets · esperando (puerto {0})", "Tablets · waiting (port {0})"),
             ("Tablets · {0} conectada(s)", "Tablets · {0} connected"),
             ("PC · conectando con {0}", "PC · connecting to {0}"),
@@ -340,6 +373,7 @@ namespace SCTelemetry.Telemetry.Localization
             // Sesión
             ("compradas {0}", "bought {0}"), ("vendidas {0}", "sold {0}"), ("Naves usadas: {0}", "Ships used: {0}"),
             ("{0} en la sesión", "{0} this session"), ("{0} destruida", "{0} destroyed"), ("{0} inutilizada", "{0} disabled"),
+            ("Premio de misión: +{0} aUEC", "Mission reward: +{0} aUEC"),
             ("Compra de mercancía ({0})", "Commodity purchase ({0})"), ("Venta de mercancía ({0})", "Commodity sale ({0})"),
             // Historial
             ("{0} sesiones", "{0} sessions"), ("{0} en el universo persistente", "{0} in the persistent universe"),

@@ -16,9 +16,8 @@ Una por nave en `Assets/Resources/Ships` (*Create → SC Telemetry → Ficha de 
 ## 2D o 3D, y builds
 En **Ajustes** de la app, *Naves en 2D* elige imagen en lugar de holograma (cada dispositivo el suyo).
 
-Para ver las naves en tu build de PC o en la tablet, marca en Unity el menú **SC Telemetry → Incluir naves en las builds
-(solo uso personal)** antes de compilar. Esas builds **no se pueden publicar**: llevan al lado
-`NO_PUBLICAR_lleva_naves.txt` y `package_release.py` se niega a empaquetarlas. Desmárcalo para las versiones públicas.
+Para que la build de PC o de la tablet lleve las naves, marca en Unity el menú **SC Telemetry → Incluir naves en las
+builds** antes de compilar. Sin marcarlo, la build no las lleva y se ven solo si las pones tú en la carpeta `ships`.
 
 ## Hologramas 3D
 En el editor de Unity se leen de `Assets/Art/Ships/holo` si existe; las builds los leen siempre de la
@@ -68,3 +67,8 @@ Con Blender (descomprime Draco y simplifica la malla):
 ```
 
 Ver los permisos necesarios para publicar en [ESTADO.md](ESTADO.md).
+
+## Autonomía propia de cada nave
+En el inspector de una ficha (`Assets/Resources/Ships`), sección "Avisos propios de esta nave", `fuelMinutesWarn` y
+`fuelMinutesCrit` fijan los minutos de hidrógeno por debajo de los cuales avisa esa nave. Con 0 usa los de Ajustes
+(Autonomía). Ninguna ficha trae valores todavía: se rellenan según tu experiencia con cada nave.

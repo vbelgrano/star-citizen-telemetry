@@ -1,9 +1,9 @@
 """
 Empaqueta las builds para una GitHub Release.
 
-    python Tools/Publish/package_release.py 0.1.1 [--check TEXTO ...]
+    python Tools/Publish/package_release.py 0.2.0 [--check TEXTO ...]
 
-Lee Builds/Windows/SC Telemetry X.Y.Z, Builds/Android/SC Telemetry X.Y.Z/SC Telemetry.apk y Builds/Linux, y deja en
+Lee Builds/Windows/SC Telemetry X.Y.Z, Builds/Android/SC Telemetry X.Y.Z/SC Telemetry.apk y Builds/Linux/SC Telemetry X.Y.Z (o Builds/Linux), y deja en
 Builds/Release: SCTelemetry-Windows.zip, SCTelemetry.apk y SCTelemetry-Linux.tar.gz (los nombres que enlaza el README).
 Excluye las carpetas *_DoNotShip, pone permisos de ejecución en Linux y busca datos personales dentro: la carpeta de tu
 usuario, los emails del historial de git que no sean el anónimo de GitHub y los textos que pases con --check
@@ -38,7 +38,8 @@ def scan(name, data, pats):
 
 def files(root):
     for p in sorted(glob.glob(os.path.join(root, "**", "*"), recursive=True)):
-        if os.path.isfile(p) and "DoNotShip" not in p:
+        # Resto de una build antigua (el marcador ya no se crea): que no viaje dentro del zip
+        if os.path.isfile(p) and "DoNotShip" not in p and os.path.basename(p) != "NO_PUBLICAR_lleva_naves.txt":
             yield p, os.path.relpath(p, root).replace("\\", "/")
 
 
@@ -46,20 +47,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("version")
     ap.add_argument("--check", nargs="*", default=[], help="textos que no deben aparecer (nick, id...)")
-    ap.add_argument("--con-naves", action="store_true", help="empaqueta aunque la build lleve naves (con permiso)")
     a = ap.parse_args()
     pats = personal_patterns(a.check)
 
     win = os.path.join(BUILDS, "Windows", f"SC Telemetry {a.version}")
     apk = os.path.join(BUILDS, "Android", f"SC Telemetry {a.version}", "SC Telemetry.apk")
-    lin = os.path.join(BUILDS, "Linux")
+    lin = os.path.join(BUILDS, "Linux", f"SC Telemetry {a.version}")
+    if not os.path.isdir(lin):
+        lin = os.path.join(BUILDS, "Linux")  # compatibilidad: build de Linux sin carpeta de versión
     out = os.path.join(BUILDS, "Release")
-    local = [d for d in (win, os.path.dirname(apk), lin) if os.path.exists(os.path.join(d, "NO_PUBLICAR_lleva_naves.txt"))]
-    if local and not a.con_naves:
-        sys.exit("Estas builds llevan naves de uso personal. Para empaquetarlas igualmente, añade --con-naves: "
-                 + ", ".join(local))
-    if local:
-        print("AVISO: empaquetando builds con naves (--con-naves). Los ficheros salen con la release:", ", ".join(local))
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     found = False

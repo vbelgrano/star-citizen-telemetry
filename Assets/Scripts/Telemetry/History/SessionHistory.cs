@@ -9,6 +9,16 @@ using System.Threading.Tasks;
 namespace SCTelemetry.Telemetry.History
 {
     /// <summary>Totales de todas las sesiones.</summary>
+    /// <summary>Uso y rentabilidad de una nave en todo el historial. Una sesión con varias naves reparte tiempo y balance a partes iguales.</summary>
+    public sealed class ShipStat
+    {
+        public string Name { get; set; }
+        public int Sessions { get; set; }
+        public double Hours { get; set; }
+        public double Net { get; set; }
+        public double NetPerHour => Hours > 0.05 ? Net / Hours : 0;
+    }
+
     public sealed class HistoryTotals
     {
         public int Sessions { get; set; }
@@ -18,6 +28,17 @@ namespace SCTelemetry.Telemetry.History
         public int MissionsCompleted { get; set; }
         public double Spent { get; set; }
         public double Earned { get; set; }
+        public double Awards { get; set; }
+        /// <summary>Tiempo de las sesiones en el universo persistente: base de los aUEC por hora.</summary>
+        public TimeSpan UniversePlayTime { get; set; }
+        public double CommercePerHour => PerHour(Earned);
+        public double AwardsPerHour => PerHour(Awards);
+        public double NetPerHour => PerHour(Earned + Awards - Spent);
+        private double PerHour(double v) => UniversePlayTime.TotalHours > 0.05 ? v / UniversePlayTime.TotalHours : 0;
+        /// <summary>Sesión del universo con más balance (comercio + premios − gasto), si alguna ganó algo.</summary>
+        public SessionSummary BestSession { get; set; }
+        /// <summary>Naves del universo persistente por horas de uso (las 5 primeras).</summary>
+        public IReadOnlyList<ShipStat> ShipStats { get; set; } = Array.Empty<ShipStat>();
         public int OwnVehiclesLost { get; set; }
         public IReadOnlyList<(string name, int sessions)> TopVehicles { get; set; } = Array.Empty<(string, int)>();
         public IReadOnlyList<(string name, int sessions)> TopLocations { get; set; } = Array.Empty<(string, int)>();
@@ -29,7 +50,7 @@ namespace SCTelemetry.Telemetry.History
     /// </summary>
     public sealed class SessionHistory
     {
-        private const int CacheVersion = 2; // 2: misiones abandonadas (<EndMission>)
+        private const int CacheVersion = 4; // 2: misiones abandonadas (<EndMission>); 3: ventas rechazadas ya no cuentan como ingreso; 4: premios de misión (Awards)
 
         private readonly string _cachePath;
         private readonly object _sync = new object();
@@ -81,6 +102,16 @@ namespace SCTelemetry.Telemetry.History
                     }
                     catch (IOException ex) { LastError = $"{Path.GetFileName(f)}: {ex.Message}"; }
                     Progress = (i + 1f) / logFiles.Count;
+
+                    // Se publican las sesiones ya analizadas y se guarda la caché a trozos: si se cierra a medias,
+                    // la próxima vez no se repite todo
+                    if ((i + 1) % 5 == 0 && i + 1 < logFiles.Count)
+                    {
+                        var partial = new List<SessionSummary>(result);
+                        partial.Sort((a, b) => b.StartUtc.CompareTo(a.StartUtc));
+                        lock (_sync) _sessions = partial;
+                        if (dirty && (i + 1) % 20 == 0) SaveCache();
+                    }
                 }
 
                 result.Sort((a, b) => b.StartUtc.CompareTo(a.StartUtc));
@@ -106,10 +137,30 @@ namespace SCTelemetry.Telemetry.History
                 MissionsCompleted = s.Sum(x => x.MissionsCompleted),
                 Spent = s.Sum(x => x.Spent),
                 Earned = s.Sum(x => x.Earned),
+                Awards = s.Sum(x => x.Awards),
+                UniversePlayTime = TimeSpan.FromTicks(s.Where(x => x.EnteredUniverse).Sum(x => x.Duration.Ticks)),
+                BestSession = s.Where(x => x.EnteredUniverse && x.Net > 0).OrderByDescending(x => x.Net).FirstOrDefault(),
                 OwnVehiclesLost = s.Sum(x => x.OwnVehiclesLost),
+                ShipStats = ShipStatsOf(s),
                 TopVehicles = Top(s.SelectMany(x => x.Vehicles)),
                 TopLocations = Top(s.SelectMany(x => x.Locations)),
             };
+        }
+
+        private static IReadOnlyList<ShipStat> ShipStatsOf(IReadOnlyList<SessionSummary> sessions)
+        {
+            var by = new Dictionary<string, ShipStat>(StringComparer.OrdinalIgnoreCase);
+            foreach (var x in sessions)
+            {
+                if (!x.EnteredUniverse || x.Vehicles.Count == 0) continue;
+                double n = x.Vehicles.Count, hours = x.Duration.TotalHours / n, net = x.Net / n;
+                foreach (var v in x.Vehicles.Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    if (!by.TryGetValue(v, out var st)) by[v] = st = new ShipStat { Name = v };
+                    st.Sessions++; st.Hours += hours; st.Net += net;
+                }
+            }
+            return by.Values.OrderByDescending(v => v.Hours).ThenBy(v => v.Name).Take(5).ToArray();
         }
 
         private static IReadOnlyList<(string, int)> Top(IEnumerable<string> items) =>
@@ -202,6 +253,7 @@ namespace SCTelemetry.Telemetry.History
             bw.Write(s.Destructions);
             bw.Write(s.OwnVehiclesLost);
             bw.Write(s.Deaths);
+            bw.Write(s.Awards);
             WriteList(bw, s.Vehicles);
             WriteList(bw, s.Locations);
         }
@@ -227,6 +279,7 @@ namespace SCTelemetry.Telemetry.History
             Destructions = br.ReadInt32(),
             OwnVehiclesLost = br.ReadInt32(),
             Deaths = br.ReadInt32(),
+            Awards = br.ReadDouble(),
             Vehicles = ReadList(br),
             Locations = ReadList(br),
         };

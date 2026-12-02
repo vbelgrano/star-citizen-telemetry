@@ -1,8 +1,31 @@
 # Cambios
 
-## Sin publicar
-- Fichas de naves, con imagen 2D u holograma 3D en Vuelo y Nave (los ficheros los pone cada usuario; no se incluyen).
-- Ajuste para elegir 2D o 3D.
+## 0.2.0 — 2 de diciembre de 2026
+- **Balance corregido:** las ventas de mercancía rechazadas por el servidor ya no cuentan como ingreso (se llegaban a
+  sumar más de 100 millones). El historial recalcula todas las sesiones al abrirse.
+- Nuevo dato **Premios de misión** (aviso "Awarded N aUEC") en Sesión, separado del comercio.
+- **Overlay para streamers:** página local para la fuente Navegador de OBS (velocidad, combustible, testigos...).
+  Desactivado por defecto; solo escucha en `127.0.0.1`.
+- Imágenes de naves en PNG de 512 px (los GIF no se cargaban).
+- Una nave sin imagen ni holograma muestra un recuadro que lo indica.
+- Historial: las sesiones aparecen según se analizan y la caché se guarda a trozos.
+- Nuevas señales del log: muerte al destruirse la nave, ruta cuántica con obstrucción, cola de entrada al juego,
+  cirugía en cama médica (solo borra las lesiones operadas) y tamaño de la flota.
+- Paleta para daltonismo en Ajustes.
+- **Mientras no mirabas:** al volver a la app (o a la tablet) tras más de 45 s fuera, un aviso resume lo importante que
+  pasó: muertes, contratos, lesiones nuevas... Se cierra solo a los 90 s.
+- **Estadísticas por nave** en Historial: horas y aUEC por hora de las tres naves más usadas (una sesión con varias
+  naves reparte tiempo y balance a partes iguales).
+- **Cuaderno de a bordo:** toca una sesión del Historial y se resume en líneas legibles (duración, naves, lugares,
+  misiones, comercio, premios, balance, muertes); botón Copiar.
+- **Rentabilidad** en Historial: aUEC por hora de comercio, de premios de misión y balance, sobre el tiempo en el
+  universo persistente, y tu mejor sesión. El historial se recalcula una vez (caché v4).
+- **Autonomía por nave:** cada ficha puede definir sus minutos de aviso y crítico de hidrógeno (en el inspector de
+  Unity); con 0 se usan los de Ajustes. Ver [docs/NAVES.md](docs/NAVES.md).
+- Para desarrollo: test de cobertura de traducciones y GitHub Actions con los tests .NET.
+
+## 0.1.0 — primera versión pública
+- Fichas de naves, con imagen 2D u holograma 3D en Vuelo y Nave, y ajuste para elegir 2D o 3D.
 - Hologramas con superficies sombreadas: se reconoce mejor la forma de la nave.
 - Desacoplado vuelve a verse en Vuelo.
 - Balance por hora con la variación real del saldo (incluye misiones).
@@ -10,8 +33,6 @@
 - Datos de las fichas: rol, tamaño, tripulación y carga.
 - Sin aviso de hidrógeno a 0 % con los motores apagados.
 - VTOL atenuado con los motores apagados (el juego no actualiza el dato).
-
-## 0.1.0 — primera versión pública
 - Dashboard en siete pestañas: Vuelo, Nave, Piloto, Navegación, Sesión, Historial y Ajustes.
 - Fuente principal: API local de telemetría del juego (gRPC). Complemento: `Game.log`.
 - Avisos con umbrales configurables y sonidos suaves.
