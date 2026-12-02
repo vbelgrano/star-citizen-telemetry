@@ -105,14 +105,16 @@
                         <ui:Button name="history-refresh" text="Actualizar" class="btn" />
                     </ui:VisualElement>
                     <ui:Label name="history-status" class="list-sub" />
-                    <ui:VisualElement name="history-totals" class="stats" />
-                    <ui:VisualElement name="history-rates" class="stats" />
-                    <ui:Label name="history-top" class="list-sub" />
-                    <ui:VisualElement class="form-row">
-                        <ui:Label text="Cuaderno de a bordo" class="card-title spacer" />
-                        <ui:Button name="history-copy" text="Copiar" class="btn" />
-                    </ui:VisualElement>
-                    <ui:Label name="history-journal" class="list-sub" />
+                    <ui:ScrollView name="history-summary" class="history-summary">
+                        <ui:VisualElement name="history-totals" class="stats" />
+                        <ui:VisualElement name="history-rates" class="stats" />
+                        <ui:Label name="history-top" class="list-sub" />
+                        <ui:VisualElement class="form-row">
+                            <ui:Label text="Cuaderno de a bordo" class="card-title spacer" />
+                            <ui:Button name="history-copy" text="Copiar" class="btn" />
+                        </ui:VisualElement>
+                        <ui:Label name="history-journal" class="list-sub" />
+                    </ui:ScrollView>
                     <ui:VisualElement class="hist-row hist-head">
                         <ui:Label text="FECHA" class="hist-date" />
                         <ui:Label text="CANAL" class="hist-ch" />

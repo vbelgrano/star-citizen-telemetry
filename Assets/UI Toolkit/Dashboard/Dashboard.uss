@@ -239,7 +239,9 @@
 
 /* ── Historial ── */
 .dialog-wide { width: 1100px; height: 85%; }
-.history-list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 40px; margin-top: 2px; }
+.history-list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 120px; margin-top: 2px; }
+/* Resumen (totales, rentabilidad, cuaderno): su propio scroll y como mucho la mitad de la tarjeta, para que la lista de sesiones siempre tenga sitio */
+.history-summary { flex-grow: 0; flex-shrink: 1; max-height: 50%; margin-bottom: 4px; }
 .hist-row { flex-direction: row; align-items: center; padding: 0 2px; min-height: 28px; flex-shrink: 0; border-bottom-width: 1px; border-color: rgba(38, 52, 68, 0.6); }
 .hist-head > Label { color: var(--muted); font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; }
 .hist-row > Label { overflow: hidden; }
