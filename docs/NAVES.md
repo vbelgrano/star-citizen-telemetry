@@ -68,3 +68,8 @@ Con Blender (descomprime Draco y simplifica la malla):
 ```
 
 Ver los permisos necesarios para publicar en [ESTADO.md](ESTADO.md).
+
+## Autonomía propia de cada nave
+En el inspector de una ficha (`Assets/Resources/Ships`), sección "Avisos propios de esta nave", `fuelMinutesWarn` y
+`fuelMinutesCrit` fijan los minutos de hidrógeno por debajo de los cuales avisa esa nave. Con 0 usa los de Ajustes
+(Autonomía). Ninguna ficha trae valores todavía: se rellenan según tu experiencia con cada nave.

@@ -25,6 +25,21 @@ namespace SCTelemetry.Tests
         public void BodyTemperature(float c, AlertLevel expected) => Assert.AreEqual(expected, _t.BodyTemperature(c));
 
         [Test]
+        public void FuelMinutes_ShipValueOverridesGlobal_ZeroFallsBack()
+        {
+            var t = new AlertThresholds { FuelMinutesWarn = 10f, FuelMinutesCrit = 3f };
+            var left = (TimeSpan?)TimeSpan.FromMinutes(7);
+            Assert.AreEqual(AlertLevel.Warning, t.FuelTimeLeft(left), "Sin valor de nave: el global (7 < 10)");
+
+            t.ShipFuelMinutesWarn = 5f; t.ShipFuelMinutesCrit = 2f;
+            Assert.AreEqual(AlertLevel.Normal, t.FuelTimeLeft(left), "Nave con 5 min: 7 min es normal");
+            Assert.AreEqual(AlertLevel.Critical, t.FuelTimeLeft(TimeSpan.FromMinutes(1)));
+
+            t.ShipFuelMinutesWarn = 0f; t.ShipFuelMinutesCrit = 0f;
+            Assert.AreEqual(AlertLevel.Warning, t.FuelTimeLeft(left), "0 = vuelve al global");
+        }
+
+        [Test]
         public void GForce_RelativeToShipMax()
         {
             Assert.AreEqual(AlertLevel.Normal, _t.GForce(new Gauge(3f, 9f)));

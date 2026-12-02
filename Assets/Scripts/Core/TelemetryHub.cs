@@ -195,6 +195,12 @@ namespace SCTelemetry.Core
 
         private static readonly TimeSpan LiveFreshness = TimeSpan.FromSeconds(2);
 
+        /// <summary>
+        /// La interfaz lo rellena: autonomía propia (aviso, crítico en minutos) de la nave con esa clase, o (0, 0) si su
+        /// ficha no la define. Core no conoce las fichas (están en UI).
+        /// </summary>
+        public Func<string, (float warn, float crit)> ShipFuelProvider { get; set; }
+
         private void EvaluateAlerts()
         {
             if (Time.unscaledTime < _nextAlertEval) return;
@@ -204,6 +210,9 @@ namespace SCTelemetry.Core
             bool vehicleFresh = streaming && !LiveTelemetrySnapshot.IsStale(Live.VehicleUtc, LiveFreshness, now);
             bool actorFresh = streaming && !LiveTelemetrySnapshot.IsStale(Live.ActorUtc, LiveFreshness, now);
             Thresholds.AltitudeInFeet = Settings.altitudeInFeet;
+            var fuel = ShipFuelProvider?.Invoke(State?.CurrentVehicle?.ClassName) ?? default;
+            Thresholds.ShipFuelMinutesWarn = fuel.warn;
+            Thresholds.ShipFuelMinutesCrit = fuel.crit;
             Loc.Language = Loc.Parse(Settings.language);
             _alerts = Thresholds.Evaluate(Live, Trends, State, vehicleFresh, actorFresh);
             AlertsUpdated?.Invoke(_alerts);
