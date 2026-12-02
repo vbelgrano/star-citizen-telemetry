@@ -239,9 +239,17 @@
 
 /* ── Historial ── */
 .dialog-wide { width: 1100px; height: 85%; }
-.history-list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 120px; margin-top: 2px; }
-/* Resumen (totales, rentabilidad, cuaderno): su propio scroll y como mucho la mitad de la tarjeta, para que la lista de sesiones siempre tenga sitio */
-.history-summary { flex-grow: 0; flex-shrink: 1; max-height: 50%; margin-bottom: 4px; }
+.history-list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 100px; margin-top: 2px; }
+/* Historial: arriba, datos a la izquierda y cuaderno de a bordo a la derecha; debajo, la lista de sesiones */
+.history-top-row { flex-direction: row; flex-shrink: 1; flex-grow: 0; height: 215px; min-height: 150px; margin-bottom: 6px; }
+.history-col { flex-direction: column; min-width: 0; overflow: hidden; }
+.history-col-stats { flex-grow: 3; flex-basis: 0; margin-right: 8px; }
+.history-col-journal {
+    flex-grow: 2; flex-basis: 0; padding: 6px 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--line); border-radius: 6px;
+}
+.history-journal-scroll { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+.journal-text { font-size: 11px; color: var(--text); white-space: normal; }
 .hist-row { flex-direction: row; align-items: center; padding: 0 2px; min-height: 28px; flex-shrink: 0; border-bottom-width: 1px; border-color: rgba(38, 52, 68, 0.6); }
 .hist-head > Label { color: var(--muted); font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; }
 .hist-row > Label { overflow: hidden; }
@@ -502,3 +510,32 @@
 .card > .ship-view { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; overflow: hidden; margin-top: 4px; }
 .ship-img { flex-grow: 1; flex-shrink: 1; min-height: 0; -unity-background-scale-mode: scale-to-fit; }
 .ship-noart { margin: auto; max-width: 90%; padding: 10px 14px; border-width: 1px; border-color: var(--line); border-radius: 6px; color: var(--muted); font-size: 12px; -unity-text-align: middle-center; white-space: normal; }
+
+
+/* ── Interruptores y deslizadores de Ajustes (tema HUD, no el aspecto por defecto) ── */
+.setting-toggle > .unity-base-field__label, .setting-toggle > Label.unity-toggle__label { min-width: 0; width: auto; flex-grow: 1; flex-shrink: 1; white-space: normal; }
+.setting-toggle { flex-direction: row-reverse; justify-content: flex-end; align-items: center; }
+.setting-toggle .unity-toggle__input {
+    flex-grow: 0; flex-shrink: 0; width: 32px; height: 16px; margin: 0 8px 0 0; padding: 0;
+    flex-direction: row; align-items: center;
+    background-color: var(--bg); border-width: 1px; border-color: var(--line); border-radius: 8px;
+    transition-property: border-color, background-color; transition-duration: 0.12s;
+}
+.setting-toggle .unity-toggle__checkmark {
+    width: 10px; height: 10px; margin: 0 0 0 2px; border-radius: 5px; border-width: 0;
+    background-image: none; background-color: var(--muted);
+    translate: 0 0; transition-property: translate, background-color; transition-duration: 0.12s;
+}
+.setting-toggle .unity-toggle__input:hover { border-color: var(--accent); }
+.setting-toggle .unity-toggle__input:checked { border-color: var(--accent); background-color: rgba(64, 196, 255, 0.18); }
+.setting-toggle .unity-toggle__input:checked > .unity-toggle__checkmark { background-image: none; background-color: var(--accent); translate: 16px 0; }
+
+.setting-slider .unity-base-slider__tracker {
+    height: 4px; background-color: var(--panel-2); border-width: 1px; border-color: var(--line); border-radius: 3px;
+}
+.setting-slider .unity-base-slider__dragger {
+    width: 14px; height: 14px; border-radius: 7px;
+    background-color: var(--accent); border-width: 2px; border-color: var(--bg);
+}
+.setting-slider:hover .unity-base-slider__dragger { background-color: rgb(140, 224, 255); }
+.setting-slider:focus .unity-base-slider__dragger { border-color: var(--accent); background-color: var(--bg); }

@@ -51,8 +51,8 @@ namespace SCTelemetry.UI.Dashboard
                     Ui.Set(_historyJournal, _journalText);
                     var c = _root.Q<Button>("history-copy");
                     if (c != null) c.text = Loc.T("Copiar");
-                    // El resumen tiene su propio scroll: llevar el cuaderno a la vista
-                    _root.Q<ScrollView>("history-summary")?.schedule.Execute(() => _root.Q<ScrollView>("history-summary").ScrollTo(_historyJournal));
+                    var sv = _root.Q<ScrollView>("history-summary");
+                    if (sv != null) sv.scrollOffset = Vector2.zero;
                 };
                 var copy = _root.Q<Button>("history-copy");
                 if (copy != null) copy.clicked += () =>
