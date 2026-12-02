@@ -80,6 +80,26 @@ namespace SCTelemetry.Tests
         }
 
         [Test]
+        public void ShipStats_SplitSessionsAmongShips_AndSortByHours()
+        {
+            var t0 = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
+            SessionSummary S(int h, double earned, params string[] ships)
+            {
+                var x = new SessionSummary { StartUtc = t0, EndUtc = t0.AddHours(h), EnteredUniverse = true, Earned = earned };
+                x.Vehicles.AddRange(ships);
+                return x;
+            }
+            var h2 = new SessionHistory(null);
+            h2.SetSessions(new[] { S(4, 40000, "Cutlass"), S(2, 10000, "Cutlass", "Golem"), S(1, 0, "Golem") });
+            var st = h2.ComputeTotals().ShipStats;
+            Assert.AreEqual("Cutlass", st[0].Name);
+            Assert.AreEqual(5, st[0].Hours, 1e-9, "4 h + la mitad de 2 h");
+            Assert.AreEqual(45000, st[0].Net, 1e-6);
+            Assert.AreEqual(2, st[1].Sessions);
+            Assert.AreEqual(2, st[1].Hours, 1e-9);
+        }
+
+        [Test]
         public void Totals_PerHourUsesUniverseTimeOnly_AndPicksBestSession()
         {
             var t0 = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
