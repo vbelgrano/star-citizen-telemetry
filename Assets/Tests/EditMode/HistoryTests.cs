@@ -48,6 +48,38 @@ namespace SCTelemetry.Tests
         }
 
         [Test]
+        public void Journal_WritesLines_InBothLanguages()
+        {
+            var t0 = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
+            var s = new SessionSummary
+            {
+                StartUtc = t0, EndUtc = t0.AddMinutes(95), EnteredUniverse = true, QuantumJumps = 3,
+                MissionsAccepted = 4, MissionsCompleted = 3, MissionsFailed = 1,
+                Earned = 12000, Spent = 2000, Awards = 5000, Deaths = 1,
+                Vehicles = { "Drake Cutlass" }, Locations = { "Lorville" },
+            };
+            var prev = SCTelemetry.Telemetry.Localization.Loc.Language;
+            try
+            {
+                SCTelemetry.Telemetry.Localization.Loc.Language = SCTelemetry.Telemetry.Localization.UiLanguage.Spanish;
+                var es = SessionJournal.Write(s);
+                StringAssert.Contains("Duración: 1 h 35 min", es);
+                StringAssert.Contains("Misiones: 3 completadas de 4 aceptadas, 1 falladas", es);
+                StringAssert.Contains("Balance: +15.000 aUEC", es);
+                StringAssert.Contains("Muertes: 1", es);
+
+                SCTelemetry.Telemetry.Localization.Loc.Language = SCTelemetry.Telemetry.Localization.UiLanguage.English;
+                var en = SessionJournal.Write(s);
+                StringAssert.Contains("Duration: 1 h 35 min", en);
+                StringAssert.Contains("Missions: 3 completed of 4 accepted, 1 failed", en);
+                StringAssert.Contains("Trade: earned", en);
+                StringAssert.Contains("Deaths: 1", en);
+                StringAssert.DoesNotContain("Duración", en);
+            }
+            finally { SCTelemetry.Telemetry.Localization.Loc.Language = prev; }
+        }
+
+        [Test]
         public void Totals_PerHourUsesUniverseTimeOnly_AndPicksBestSession()
         {
             var t0 = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SCTelemetry.Telemetry.History;
 using SCTelemetry.Telemetry.Localization;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace SCTelemetry.UI.Dashboard
@@ -9,11 +10,12 @@ namespace SCTelemetry.UI.Dashboard
     /// <summary>Pestaña HISTORIAL: sesiones pasadas (logbackups del PC; en la tablet, pedidas al PC).</summary>
     public sealed partial class DashboardController
     {
-        private Label _historyStatus, _historyTop;
+        private Label _historyStatus, _historyTop, _historyJournal;
         private VisualElement _historyTotals, _historyRates;
         private ListView _historyList;
         private readonly List<SessionSummary> _historyItems = new List<SessionSummary>();
         private int _historyShownCount = -1;
+        private string _journalText;
         private bool _historyWasLoading;
 
         private void ResetHistoryView() => _historyShownCount = -1;
@@ -24,6 +26,7 @@ namespace SCTelemetry.UI.Dashboard
             _historyTop = _root.Q<Label>("history-top");
             _historyTotals = _root.Q("history-totals");
             _historyRates = _root.Q("history-rates");
+            _historyJournal = _root.Q<Label>("history-journal");
             _historyList = _root.Q<ListView>("history-list");
             if (_historyList == null) return;
             _historyStatus.enableRichText = false;
@@ -34,7 +37,29 @@ namespace SCTelemetry.UI.Dashboard
             _historyList.fixedItemHeight = 30;
             _historyList.horizontalScrollingEnabled = false;
             ConfigureTouchScroll(_historyList);
-            _historyList.selectionType = SelectionType.None;
+            _historyList.selectionType = SelectionType.Single;
+            if (_historyJournal != null)
+            {
+                _historyJournal.enableRichText = false;
+                _historyJournal.style.whiteSpace = WhiteSpace.Normal;
+                Ui.Set(_historyJournal, "Toca una sesión para ver su cuaderno de a bordo.");
+                _historyList.selectionChanged += items =>
+                {
+                    var s = items?.OfType<SessionSummary>().FirstOrDefault();
+                    if (s == null) return;
+                    _journalText = SessionJournal.Write(s);
+                    Ui.Set(_historyJournal, _journalText);
+                    var c = _root.Q<Button>("history-copy");
+                    if (c != null) c.text = Loc.T("Copiar");
+                };
+                var copy = _root.Q<Button>("history-copy");
+                if (copy != null) copy.clicked += () =>
+                {
+                    if (string.IsNullOrEmpty(_journalText)) return;
+                    GUIUtility.systemCopyBuffer = _journalText;
+                    copy.text = Loc.T("Copiado");
+                };
+            }
             _historyList.itemsSource = _historyItems;
             _historyList.makeItem = () =>
             {
