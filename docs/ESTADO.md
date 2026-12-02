@@ -21,11 +21,12 @@ Nota interna de trabajo. Ideas y mejoras pendientes: [MEJORAS.md](MEJORAS.md).
 
 ## En `develop`, sin publicar (0.2.0)
 Balance corregido y premios de misión, overlay para OBS, imágenes en PNG, historial que se rellena al analizar, cinco
-señales nuevas del log, paleta para daltonismo, test de traducciones y GitHub Actions. Detalle en
+señales nuevas del log, paleta para daltonismo, test de traducciones, GitHub Actions, autonomía por nave, rentabilidad por hora y cuaderno de
+a bordo en Historial. Detalle en
 [CHANGELOG.md](../CHANGELOG.md). La versión del proyecto ya es 0.2.0.
 
 ## Pendiente
-- Abrir Unity, comprobar lo de la 0.2 (lista en [MEJORAS.md](MEJORAS.md), "Pendiente de comprobar") y subir los
+- Abrir Unity, comprobar lo de la 0.2 (incluidos el cuaderno de a bordo y la rentabilidad del Historial) (lista en [MEJORAS.md](MEJORAS.md), "Pendiente de comprobar") y subir los
   `.meta` que regenere Unity.
 - Compilar las tres builds con el menú de naves activado y publicar la release 0.2.0 (el tamaño del APK es de 232 MB).
 - Comprobar que el workflow de GitHub Actions funciona en GitHub.

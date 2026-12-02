@@ -12,6 +12,8 @@
 - Nuevas señales del log: muerte al destruirse la nave, ruta cuántica con obstrucción, cola de entrada al juego,
   cirugía en cama médica (solo borra las lesiones operadas) y tamaño de la flota.
 - Paleta para daltonismo en Ajustes.
+- **Cuaderno de a bordo:** toca una sesión del Historial y se resume en líneas legibles (duración, naves, lugares,
+  misiones, comercio, premios, balance, muertes); botón Copiar.
 - **Rentabilidad** en Historial: aUEC por hora de comercio, de premios de misión y balance, sobre el tiempo en el
   universo persistente, y tu mejor sesión. El historial se recalcula una vez (caché v4).
 - **Autonomía por nave:** cada ficha puede definir sus minutos de aviso y crítico de hidrógeno (en el inspector de

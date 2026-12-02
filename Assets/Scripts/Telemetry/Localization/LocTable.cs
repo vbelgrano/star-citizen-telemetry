@@ -297,6 +297,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["brazo izquierdo"] = "left arm", ["brazo derecho"] = "right arm",
             ["pierna izquierda"] = "left leg", ["pierna derecha"] = "right leg",
             ["INGRESADO (comercio)"] = "EARNED (trading)", ["PREMIOS DE MISIÓN"] = "MISSION REWARDS",
+            ["Universo persistente"] = "Persistent universe", ["Solo menú"] = "Menu only", ["Cuaderno de a bordo"] = "Logbook", ["Copiar"] = "Copy", ["Copiado"] = "Copied", ["Toca una sesión para ver su cuaderno de a bordo."] = "Tap a session to see its logbook.",
             ["COMERCIO / HORA"] = "TRADE / HOUR", ["PREMIOS DE MISIÓN / HORA"] = "MISSION REWARDS / HOUR", ["BALANCE / HORA"] = "BALANCE / HOUR",
         };
 
@@ -308,6 +309,14 @@ namespace SCTelemetry.Telemetry.Localization
             // Barra superior
             ("Sesión {0}", "Session {0}"),
             ("Mejor sesión: {0} · {1} aUEC", "Best session: {0} · {1} aUEC"),
+            // Cuaderno de a bordo
+            ("Duración: {0}", "Duration: {0}"), ("Naves: {0}", "Ships: {0}"), ("Lugares: {0}", "Places: {0}"),
+            ("Saltos cuánticos: {0}", "Quantum jumps: {0}"),
+            ("Misiones: {0} completadas de {1} aceptadas, {2} falladas", "Missions: {0} completed of {1} accepted, {2} failed"),
+            ("Misiones: {0} completadas de {1} aceptadas", "Missions: {0} completed of {1} accepted"),
+            ("Comercio: ingresado {0} aUEC, gastado {1} aUEC", "Trade: earned {0} aUEC, spent {1} aUEC"),
+            ("Premios de misión: {0} aUEC", "Mission rewards: {0} aUEC"), ("Balance: {0} aUEC", "Balance: {0} aUEC"),
+            ("Muertes: {0}", "Deaths: {0}"), ("Naves propias perdidas: {0}", "Own ships lost: {0}"),
             ("En cola: puesto {0} · ~{1}", "In queue: position {0} · ~{1}"),
             ("{0} naves en tu flota", "{0} ships in your fleet"),
             ("Has muerto al destruirse {0}", "You died when {0} was destroyed"),
