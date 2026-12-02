@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar (0.2.0)
+## 0.2.0 — 2 de diciembre de 2026
 - **Balance corregido:** las ventas de mercancía rechazadas por el servidor ya no cuentan como ingreso (se llegaban a
   sumar más de 100 millones). El historial recalcula todas las sesiones al abrirse.
 - Nuevo dato **Premios de misión** (aviso "Awarded N aUEC") en Sesión, separado del comercio.
