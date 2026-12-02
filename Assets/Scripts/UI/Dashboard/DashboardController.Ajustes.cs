@@ -88,6 +88,7 @@ namespace SCTelemetry.UI.Dashboard
             });
             Toggle(sound, "Velocidad en km/h (en lugar de m/s)", () => s.speedInKmh, v => s.speedInKmh = v);
             Toggle(sound, "Naves en 2D (imagen en lugar de 3D)", () => s.shipsAsImage, v => s.shipsAsImage = v);
+            Toggle(sound, "Paleta para daltonismo (azul, amarillo y naranja)", () => s.colorBlindPalette, v => s.colorBlindPalette = v);
             Slider(sound, "Tamaño de la interfaz", 60, 160, () => s.uiScale * 100, v => s.uiScale = Mathf.Round(v / 5f) * 5f / 100f, "%", 0);
             if (hub.Role != TelemetryRole.Remote) BuildGameFolderSettings(sound, hub);
             if (hub.Role == TelemetryRole.Host) BuildTabletSettings(sound, hub);

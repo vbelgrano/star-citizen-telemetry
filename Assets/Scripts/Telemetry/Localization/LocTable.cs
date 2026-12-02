@@ -204,6 +204,7 @@ namespace SCTelemetry.Telemetry.Localization
             // ── Ajustes ──
             ["SONIDO "] = "SOUND ", ["Avisos sonoros activados"] = "Sound alerts enabled", ["Volumen"] = "Volume",
             ["QUÉ SUENA"] = "WHAT PLAYS", ["Altura sobre el suelo"] = "Height above ground", ["Combustible"] = "Fuel",
+            ["Paleta para daltonismo (azul, amarillo y naranja)"] = "Colour-blind palette (blue, yellow and orange)",
             ["Nave (G, boost, casco, escudos)"] = "Ship (G, boost, hull, shields)", ["Testigos de cabina (misil, impacto...)"] = "Cockpit warning lights (missile, hit...)",
             // Overlay para streamers (Ajustes)
             ["OVERLAY PARA STREAMERS"] = "STREAMER OVERLAY", ["Overlay para OBS (página local)"] = "OBS overlay (local page)",

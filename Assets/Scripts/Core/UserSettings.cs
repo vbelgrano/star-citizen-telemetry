@@ -44,6 +44,9 @@ namespace SCTelemetry.Core
         [Tooltip("Naves como imagen 2D en lugar del holograma 3D")]
         public bool shipsAsImage;
 
+        [Tooltip("Colores de estado seguros para daltonismo (azul, amarillo y naranja en vez de verde, ámbar y rojo)")]
+        public bool colorBlindPalette;
+
         /// <summary>Tamaño de la interfaz (1 = normal). Multiplica la escala del panel.</summary>
         [Range(0.6f, 1.6f)] public float uiScale = 1f;
 
