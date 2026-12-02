@@ -47,6 +47,26 @@ namespace SCTelemetry.Tests
             CollectionAssert.AreEqual(new[] { "Lorville", "Orison" }, s.Locations);
         }
 
+        [Test]
+        public void Totals_PerHourUsesUniverseTimeOnly_AndPicksBestSession()
+        {
+            var t0 = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
+            var sessions = new[]
+            {
+                new SessionSummary { StartUtc = t0, EndUtc = t0.AddHours(2), EnteredUniverse = true, Earned = 40000, Awards = 20000, Spent = 10000 },
+                new SessionSummary { StartUtc = t0.AddDays(1), EndUtc = t0.AddDays(1).AddHours(2), EnteredUniverse = true, Earned = 0, Awards = 0, Spent = 1000 },
+                new SessionSummary { StartUtc = t0.AddDays(2), EndUtc = t0.AddDays(2).AddHours(5), EnteredUniverse = false },
+            };
+            var h = new SessionHistory(null);
+            h.SetSessions(sessions);
+            var tot = h.ComputeTotals();
+            Assert.AreEqual(4, tot.UniversePlayTime.TotalHours, 1e-9, "El menú no cuenta");
+            Assert.AreEqual(10000, tot.CommercePerHour, 1e-6);
+            Assert.AreEqual(5000, tot.AwardsPerHour, 1e-6);
+            Assert.AreEqual(12250, tot.NetPerHour, 1e-6, "(40000 + 20000 - 10000 - 1000) / 4 h");
+            Assert.AreEqual(t0, tot.BestSession.StartUtc);
+        }
+
         [TestCase(@"C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\logbackups\Game Build(1).log", "LIVE")]
         [TestCase(@"C:\Program Files\Roberts Space Industries\StarCitizen\PTU\Game.log", "PTU")]
         [TestCase("/home/x/StarCitizen/LIVE/logbackups/Game.log", "LIVE")]

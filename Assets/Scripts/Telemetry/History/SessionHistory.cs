@@ -18,6 +18,15 @@ namespace SCTelemetry.Telemetry.History
         public int MissionsCompleted { get; set; }
         public double Spent { get; set; }
         public double Earned { get; set; }
+        public double Awards { get; set; }
+        /// <summary>Tiempo de las sesiones en el universo persistente: base de los aUEC por hora.</summary>
+        public TimeSpan UniversePlayTime { get; set; }
+        public double CommercePerHour => PerHour(Earned);
+        public double AwardsPerHour => PerHour(Awards);
+        public double NetPerHour => PerHour(Earned + Awards - Spent);
+        private double PerHour(double v) => UniversePlayTime.TotalHours > 0.05 ? v / UniversePlayTime.TotalHours : 0;
+        /// <summary>Sesión del universo con más balance (comercio + premios − gasto), si alguna ganó algo.</summary>
+        public SessionSummary BestSession { get; set; }
         public int OwnVehiclesLost { get; set; }
         public IReadOnlyList<(string name, int sessions)> TopVehicles { get; set; } = Array.Empty<(string, int)>();
         public IReadOnlyList<(string name, int sessions)> TopLocations { get; set; } = Array.Empty<(string, int)>();
@@ -29,7 +38,7 @@ namespace SCTelemetry.Telemetry.History
     /// </summary>
     public sealed class SessionHistory
     {
-        private const int CacheVersion = 3; // 2: misiones abandonadas (<EndMission>); 3: ventas rechazadas ya no cuentan como ingreso
+        private const int CacheVersion = 4; // 2: misiones abandonadas (<EndMission>); 3: ventas rechazadas ya no cuentan como ingreso; 4: premios de misión (Awards)
 
         private readonly string _cachePath;
         private readonly object _sync = new object();
@@ -116,6 +125,9 @@ namespace SCTelemetry.Telemetry.History
                 MissionsCompleted = s.Sum(x => x.MissionsCompleted),
                 Spent = s.Sum(x => x.Spent),
                 Earned = s.Sum(x => x.Earned),
+                Awards = s.Sum(x => x.Awards),
+                UniversePlayTime = TimeSpan.FromTicks(s.Where(x => x.EnteredUniverse).Sum(x => x.Duration.Ticks)),
+                BestSession = s.Where(x => x.EnteredUniverse && x.Net > 0).OrderByDescending(x => x.Net).FirstOrDefault(),
                 OwnVehiclesLost = s.Sum(x => x.OwnVehiclesLost),
                 TopVehicles = Top(s.SelectMany(x => x.Vehicles)),
                 TopLocations = Top(s.SelectMany(x => x.Locations)),
@@ -212,6 +224,7 @@ namespace SCTelemetry.Telemetry.History
             bw.Write(s.Destructions);
             bw.Write(s.OwnVehiclesLost);
             bw.Write(s.Deaths);
+            bw.Write(s.Awards);
             WriteList(bw, s.Vehicles);
             WriteList(bw, s.Locations);
         }
@@ -237,6 +250,7 @@ namespace SCTelemetry.Telemetry.History
             Destructions = br.ReadInt32(),
             OwnVehiclesLost = br.ReadInt32(),
             Deaths = br.ReadInt32(),
+            Awards = br.ReadDouble(),
             Vehicles = ReadList(br),
             Locations = ReadList(br),
         };

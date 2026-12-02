@@ -30,6 +30,8 @@ namespace SCTelemetry.Telemetry.History
         public int MissionsFailed { get; set; }
         public double Spent { get; set; }
         public double Earned { get; set; }
+        /// <summary>Premios de misión (aviso "Awarded N aUEC"), aparte del comercio.</summary>
+        public double Awards { get; set; }
         public int Purchases { get; set; }
         public int Destructions { get; set; }
         public int OwnVehiclesLost { get; set; }
@@ -38,6 +40,8 @@ namespace SCTelemetry.Telemetry.History
         public List<string> Locations { get; set; } = new List<string>();
 
         public double Balance => Earned - Spent;
+        /// <summary>Comercio + premios − gasto.</summary>
+        public double Net => Earned + Awards - Spent;
         public override string ToString() =>
             $"{StartUtc:yyyy-MM-dd HH:mm} [{Channel}] {Duration:hh\\:mm} saltos={QuantumJumps} misiones={MissionsCompleted}/{MissionsAccepted} " +
             $"gasto={Spent:N0} ingreso={Earned:N0} naves=[{string.Join(", ", Vehicles)}]";
@@ -151,6 +155,7 @@ namespace SCTelemetry.Telemetry.History
             summary.MissionsFailed = state.FailedMissions;
             summary.Spent = state.Spent;
             summary.Earned = state.Earned;
+            summary.Awards = state.AwardsEarned;
             summary.MissionsAccepted = accepted.Count;
             summary.Deaths = state.Deaths;
             summary.Vehicles = vehicles;

@@ -10,7 +10,7 @@ namespace SCTelemetry.UI.Dashboard
     public sealed partial class DashboardController
     {
         private Label _historyStatus, _historyTop;
-        private VisualElement _historyTotals;
+        private VisualElement _historyTotals, _historyRates;
         private ListView _historyList;
         private readonly List<SessionSummary> _historyItems = new List<SessionSummary>();
         private int _historyShownCount = -1;
@@ -23,6 +23,7 @@ namespace SCTelemetry.UI.Dashboard
             _historyStatus = _root.Q<Label>("history-status");
             _historyTop = _root.Q<Label>("history-top");
             _historyTotals = _root.Q("history-totals");
+            _historyRates = _root.Q("history-rates");
             _historyList = _root.Q<ListView>("history-list");
             if (_historyList == null) return;
             _historyStatus.enableRichText = false;
@@ -105,7 +106,16 @@ namespace SCTelemetry.UI.Dashboard
             new IconStat(_historyTotals, IconKind.Money, "INGRESADO (comercio)", "aUEC").Set(t.Earned.ToString("N0", Es), Severity.Ok);
             new IconStat(_historyTotals, IconKind.Hull, "NAVES PERDIDAS").Set(t.OwnVehiclesLost.ToString("N0", Es), t.OwnVehiclesLost > 0 ? Severity.Warn : Severity.Ok);
 
+            // Rentabilidad: aUEC por hora de juego en el universo persistente (los ingresos solo se conocen por el log)
+            _historyRates.Clear();
+            new IconStat(_historyRates, IconKind.Money, "COMERCIO / HORA", "aUEC/h").Set(t.CommercePerHour.ToString("N0", Es), Severity.On);
+            new IconStat(_historyRates, IconKind.Mission, "PREMIOS DE MISIÓN / HORA", "aUEC/h").Set(t.AwardsPerHour.ToString("N0", Es), Severity.On);
+            new IconStat(_historyRates, IconKind.Money, "BALANCE / HORA", "aUEC/h").Set(t.NetPerHour.ToString("N0", Es), t.NetPerHour >= 0 ? Severity.Ok : Severity.Warn);
+
+            var best = t.BestSession;
             Ui.Set(_historyTop,
+                (best != null ? Loc.T($"Mejor sesión: {best.StartUtc.ToLocalTime().ToString("dd/MM", Es)} · {best.Net.ToString("N0", Es)} aUEC") + "
+" : "") +
                 (t.TopVehicles.Count > 0 ? "Naves más usadas: " + string.Join(" · ", t.TopVehicles.Select(v => $"{v.name} ({v.sessions})")) : "") +
                 (t.TopLocations.Count > 0 ? "\nLugares más visitados: " + string.Join(" · ", t.TopLocations.Select(v => $"{v.name} ({v.sessions})")) : ""));
 
