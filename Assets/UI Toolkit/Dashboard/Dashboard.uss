@@ -241,12 +241,19 @@
 .dialog-wide { width: 1100px; height: 85%; }
 .history-list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 100px; margin-top: 2px; }
 /* Historial: arriba, datos a la izquierda y cuaderno de a bordo a la derecha; debajo, la lista de sesiones */
-.history-top-row { flex-direction: row; flex-shrink: 1; flex-grow: 0; height: 285px; min-height: 240px; margin-bottom: 6px; }
+.history-top-row { flex-direction: row; flex-shrink: 0; flex-grow: 0; min-height: 200px; margin-bottom: 6px; }
 .history-col { flex-direction: column; min-width: 0; overflow: hidden; }
 /* Sin encogerse: si faltara altura se recorta por abajo, pero los bloques no se pisan */
 .history-col-stats > * { flex-shrink: 0; }
 .history-col-stats .stats { flex-shrink: 0; }
-.history-col-stats .list-sub { font-size: 10px; }
+.history-col-stats .list-sub { font-size: 10px; margin-top: 2px; }
+/* Cifras más compactas para que quepan resumen, rentabilidad y mejores naves sin recortes */
+.history-col-stats .istat { margin-bottom: 2px; }
+.history-col-stats .stat-label { font-size: 8px; }
+.history-col-stats .stat-value { font-size: 14px; }
+.history-col-stats .stat-unit { font-size: 9px; }
+.history-col-stats .istat-icon { width: 16px; height: 16px; margin-right: 5px; }
+.history-col-stats .section-label { margin-top: 2px; margin-bottom: 1px; }
 .history-col-stats { flex-grow: 3; flex-basis: 0; margin-right: 8px; }
 .history-col-journal {
     flex-grow: 2; flex-basis: 0; padding: 6px 8px;
