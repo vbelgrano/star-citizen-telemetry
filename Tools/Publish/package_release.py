@@ -38,7 +38,8 @@ def scan(name, data, pats):
 
 def files(root):
     for p in sorted(glob.glob(os.path.join(root, "**", "*"), recursive=True)):
-        if os.path.isfile(p) and "DoNotShip" not in p:
+        # El marcador NO_PUBLICAR solo avisa al empaquetador: no debe viajar dentro del zip
+        if os.path.isfile(p) and "DoNotShip" not in p and os.path.basename(p) != "NO_PUBLICAR_lleva_naves.txt":
             yield p, os.path.relpath(p, root).replace("\\", "/")
 
 
