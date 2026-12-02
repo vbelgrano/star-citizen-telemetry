@@ -88,7 +88,16 @@ namespace SCTelemetry.UI.Dashboard
             }
             float scale = Mathf.Clamp(_hub != null ? _hub.Settings.uiScale : 1f, 0.6f, 1.6f);
             if (!Mathf.Approximately(_panel.scale, scale)) _panel.scale = scale;
+
+            // Paleta para daltonismo: la clase "cb" cambia las variables de color de estado (ver Dashboard.uss)
+            if (_root != null)
+            {
+                if (_paletteRoot == null) _paletteRoot = _root.Q("root");
+                _paletteRoot?.EnableInClassList("cb", _hub != null && _hub.Settings.colorBlindPalette);
+            }
         }
+
+        private VisualElement _paletteRoot;
 
         private void OnEnable()
         {
