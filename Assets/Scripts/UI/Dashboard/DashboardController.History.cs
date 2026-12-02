@@ -94,6 +94,12 @@ namespace SCTelemetry.UI.Dashboard
             };
         }
 
+        private static string ShipStatLine(ShipStat v)
+        {
+            string net = v.Hours > 0.05 ? (v.NetPerHour >= 0 ? "+" : "-") + System.Math.Abs(v.NetPerHour).ToString("N0", Es) : "·";
+            return $"{v.Name} · {v.Hours.ToString("N1", Es)} h · {net}";
+        }
+
         private void RefreshHistoryPage()
         {
             if (_historyList == null) return;
@@ -142,7 +148,9 @@ namespace SCTelemetry.UI.Dashboard
             var best = t.BestSession;
             Ui.Set(_historyTop,
                 (best != null ? Loc.T($"Mejor sesión: {best.StartUtc.ToLocalTime().ToString("dd/MM", Es)} · {best.Net.ToString("N0", Es)} aUEC") + "\n" : "") +
-                (t.TopVehicles.Count > 0 ? "Naves más usadas: " + string.Join(" · ", t.TopVehicles.Select(v => $"{v.name} ({v.sessions})")) : "") +
+                (t.ShipStats.Count > 0 ? Loc.T("Naves más usadas (horas · aUEC/h):") + "
+" + string.Join("
+", t.ShipStats.Take(3).Select(v => ShipStatLine(v))) : "") +
                 (t.TopLocations.Count > 0 ? "\nLugares más visitados: " + string.Join(" · ", t.TopLocations.Select(v => $"{v.name} ({v.sessions})")) : ""));
 
             _historyItems.Clear();

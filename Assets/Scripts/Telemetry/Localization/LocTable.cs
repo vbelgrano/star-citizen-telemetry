@@ -299,6 +299,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["INGRESADO (comercio)"] = "EARNED (trading)", ["PREMIOS DE MISIÓN"] = "MISSION REWARDS",
             ["Universo persistente"] = "Persistent universe", ["Solo menú"] = "Menu only", ["Cuaderno de a bordo"] = "Logbook", ["Copiar"] = "Copy", ["Copiado"] = "Copied", ["Toca una sesión para ver su cuaderno de a bordo."] = "Tap a session to see its logbook.",
             ["RESUMEN"] = "SUMMARY", ["RENTABILIDAD (por hora en el universo)"] = "PROFITABILITY (per hour in the universe)", ["CUADERNO DE A BORDO"] = "LOGBOOK",
+            ["Naves más usadas (horas · aUEC/h):"] = "Most used ships (hours · aUEC/h):",
             ["COMERCIO / HORA"] = "TRADE / HOUR", ["PREMIOS DE MISIÓN / HORA"] = "MISSION REWARDS / HOUR", ["BALANCE / HORA"] = "BALANCE / HOUR",
         };
 
