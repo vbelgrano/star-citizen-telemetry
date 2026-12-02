@@ -66,9 +66,8 @@ namespace SCTelemetry.Core.Editor
             var output = Path.GetDirectoryName(report.summary.outputPath);
             if (!string.IsNullOrEmpty(output) && Directory.Exists(output))
             {
-                var marker = Path.Combine(output, Marker);
-                if (Enabled) File.WriteAllText(marker, "Esta build incluye imágenes y hologramas de naves sin permiso de publicación.\n");
-                else if (File.Exists(marker)) File.Delete(marker);
+                var old = Path.Combine(output, OldMarker);
+                if (File.Exists(old)) File.Delete(old);
             }
             Remove();
         }
