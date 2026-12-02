@@ -312,6 +312,8 @@ namespace SCTelemetry.Telemetry.Localization
             ("Sesión {0}", "Session {0}"),
             ("Mejor sesión: {0} · {1} aUEC", "Best session: {0} · {1} aUEC"),
             // Cuaderno de a bordo
+            ("Mientras no mirabas (hace {0}):", "While you were away ({0} ago):"), ("Lesiones nuevas: {0}", "New injuries: {0}"),
+            ("{0} (×{1})", "{0} (×{1})"),
             ("Duración: {0}", "Duration: {0}"), ("Naves: {0}", "Ships: {0}"), ("Lugares: {0}", "Places: {0}"),
             ("Saltos cuánticos: {0}", "Quantum jumps: {0}"),
             ("Misiones: {0} completadas de {1} aceptadas, {2} falladas", "Missions: {0} completed of {1} accepted, {2} failed"),

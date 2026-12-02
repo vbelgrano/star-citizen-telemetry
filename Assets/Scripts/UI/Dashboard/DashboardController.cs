@@ -127,6 +127,7 @@ namespace SCTelemetry.UI.Dashboard
             BuildNav();
             BuildSession();
             BuildHistory();
+            BuildAway();
             BuildSettings();
             BuildNetwork();
 
@@ -142,6 +143,7 @@ namespace SCTelemetry.UI.Dashboard
             if (Loc.Language != _builtLanguage) { Rebuild(); return; }
             ConfigurePanel();
             float now = Time.unscaledTime;
+            TickAway(now);
 
             if (now >= _nextBlink)
             {
