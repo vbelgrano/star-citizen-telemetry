@@ -106,6 +106,7 @@
                     </ui:VisualElement>
                     <ui:Label name="history-status" class="list-sub" />
                     <ui:VisualElement name="history-totals" class="stats" />
+                    <ui:VisualElement name="history-rates" class="stats" />
                     <ui:Label name="history-top" class="list-sub" />
                     <ui:VisualElement class="hist-row hist-head">
                         <ui:Label text="FECHA" class="hist-date" />

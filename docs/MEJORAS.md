@@ -188,3 +188,9 @@ dispositivo. Por eso van a versiones posteriores.
   documentada en el README ("¿Es seguro?").
 - Los textos de log varían con el idioma del juego (ya se cubren inglés y español); cualquier regla nueva debe probarse
   en ambos con los logs reales (`RealLogsTests`).
+
+## 7. Reputación y experiencia por misión: no disponible
+Revisados los 91 logs: no hay ningún aviso ni línea con los puntos de reputación o experiencia ganados. Solo aparece el
+canal gRPC del juego con el servicio de reputación de CIG (`ReputationService`), sin contenido, y el texto de plantilla
+`~mission(ReputationRank)` sin resolver en avisos de contratos compartidos. La API local (`Protos/`) tampoco expone
+reputación. Se podrá añadir si CIG la publica en la telemetría; mientras tanto no se puede mostrar.

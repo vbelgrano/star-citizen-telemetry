@@ -12,6 +12,8 @@
 - Nuevas señales del log: muerte al destruirse la nave, ruta cuántica con obstrucción, cola de entrada al juego,
   cirugía en cama médica (solo borra las lesiones operadas) y tamaño de la flota.
 - Paleta para daltonismo en Ajustes.
+- **Rentabilidad** en Historial: aUEC por hora de comercio, de premios de misión y balance, sobre el tiempo en el
+  universo persistente, y tu mejor sesión. El historial se recalcula una vez (caché v4).
 - **Autonomía por nave:** cada ficha puede definir sus minutos de aviso y crítico de hidrógeno (en el inspector de
   Unity); con 0 se usan los de Ajustes. Ver [docs/NAVES.md](docs/NAVES.md).
 - Para desarrollo: test de cobertura de traducciones y GitHub Actions con los tests .NET.

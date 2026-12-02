@@ -297,6 +297,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["brazo izquierdo"] = "left arm", ["brazo derecho"] = "right arm",
             ["pierna izquierda"] = "left leg", ["pierna derecha"] = "right leg",
             ["INGRESADO (comercio)"] = "EARNED (trading)", ["PREMIOS DE MISIÓN"] = "MISSION REWARDS",
+            ["COMERCIO / HORA"] = "TRADE / HOUR", ["PREMIOS DE MISIÓN / HORA"] = "MISSION REWARDS / HOUR", ["BALANCE / HORA"] = "BALANCE / HOUR",
         };
 
         /// <summary>Plantillas: {0}, {1}… son huecos (que a su vez se intentan traducir).</summary>
@@ -306,6 +307,7 @@ namespace SCTelemetry.Telemetry.Localization
             ("{0}: aviso", "{0}: warning"), ("{0}: crítico", "{0}: critical"), ("Se guardan en: {0}", "Saved in: {0}"),
             // Barra superior
             ("Sesión {0}", "Session {0}"),
+            ("Mejor sesión: {0} · {1} aUEC", "Best session: {0} · {1} aUEC"),
             ("En cola: puesto {0} · ~{1}", "In queue: position {0} · ~{1}"),
             ("{0} naves en tu flota", "{0} ships in your fleet"),
             ("Has muerto al destruirse {0}", "You died when {0} was destroyed"),
