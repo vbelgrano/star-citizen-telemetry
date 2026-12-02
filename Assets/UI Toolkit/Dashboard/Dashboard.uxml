@@ -105,16 +105,24 @@
                         <ui:Button name="history-refresh" text="Actualizar" class="btn" />
                     </ui:VisualElement>
                     <ui:Label name="history-status" class="list-sub" />
-                    <ui:ScrollView name="history-summary" class="history-summary">
-                        <ui:VisualElement name="history-totals" class="stats" />
-                        <ui:VisualElement name="history-rates" class="stats" />
-                        <ui:Label name="history-top" class="list-sub" />
-                        <ui:VisualElement class="form-row">
-                            <ui:Label text="Cuaderno de a bordo" class="card-title spacer" />
-                            <ui:Button name="history-copy" text="Copiar" class="btn" />
+                    <ui:VisualElement name="history-top-row" class="history-top-row">
+                        <ui:VisualElement class="history-col history-col-stats">
+                            <ui:Label text="RESUMEN" class="section-label" />
+                            <ui:VisualElement name="history-totals" class="stats" />
+                            <ui:Label text="RENTABILIDAD (por hora en el universo)" class="section-label" />
+                            <ui:VisualElement name="history-rates" class="stats" />
+                            <ui:Label name="history-top" class="list-sub" />
                         </ui:VisualElement>
-                        <ui:Label name="history-journal" class="list-sub" />
-                    </ui:ScrollView>
+                        <ui:VisualElement class="history-col history-col-journal">
+                            <ui:VisualElement class="form-row">
+                                <ui:Label text="CUADERNO DE A BORDO" class="section-label spacer" />
+                                <ui:Button name="history-copy" text="Copiar" class="btn btn-small" />
+                            </ui:VisualElement>
+                            <ui:ScrollView name="history-summary" class="history-journal-scroll">
+                                <ui:Label name="history-journal" class="list-sub journal-text" />
+                            </ui:ScrollView>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                     <ui:VisualElement class="hist-row hist-head">
                         <ui:Label text="FECHA" class="hist-date" />
                         <ui:Label text="CANAL" class="hist-ch" />
