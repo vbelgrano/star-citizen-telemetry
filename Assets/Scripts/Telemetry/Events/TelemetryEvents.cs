@@ -241,6 +241,56 @@ namespace SCTelemetry.Telemetry
     // ───────────────────────── Genérico ─────────────────────────
 
     /// <summary>Evento producido por una regla configurable (regex con grupos con nombre).</summary>
+    // ───────────────────────── Señales sueltas del log ─────────────────────────
+
+    /// <summary>
+    /// <c>&lt;[ActorState] Dead&gt;</c>: el personaje muere al destruirse la nave en la que iba ("expulsado de la zona de una
+    /// nave destruida"). Solo sale en el log del propio jugador.
+    /// </summary>
+    public sealed class ActorDiedInVehicleEvent : TelemetryEvent
+    {
+        public string Actor { get; set; }
+        /// <summary>Zona (nave) de la que sale expulsado, p. ej. "KRIG_P52_Merlin_200000000395".</summary>
+        public string Zone { get; set; }
+    }
+
+    /// <summary>La ruta cuántica pasa por una obstrucción y se rodea ("Found obsruction while routing from A to B").</summary>
+    public sealed class RouteObstructedEvent : TelemetryEvent
+    {
+        public VehicleRef Vehicle { get; set; }
+        public string From { get; set; }
+        public string To { get; set; }
+        public string Obstacle { get; set; }
+    }
+
+    /// <summary>Cola de entrada al juego: posición y espera estimada.</summary>
+    public sealed class LoginQueueEvent : TelemetryEvent
+    {
+        public string Queue { get; set; }
+        public int Position { get; set; }
+        public int EtaSeconds { get; set; }
+    }
+
+    /// <summary>Cirugía en una cama médica, con las partes del cuerpo tratadas.</summary>
+    public sealed class MedBedSurgeryEvent : TelemetryEvent
+    {
+        public bool Success { get; set; }
+        public bool Head { get; set; }
+        public bool Torso { get; set; }
+        public bool LeftArm { get; set; }
+        public bool RightArm { get; set; }
+        public bool LeftLeg { get; set; }
+        public bool RightLeg { get; set; }
+        public bool Any => Head || Torso || LeftArm || RightArm || LeftLeg || RightLeg;
+    }
+
+    /// <summary>Naves del jugador según el servidor ("Retrieved N entitlements out of M vehicles").</summary>
+    public sealed class VehicleListEvent : TelemetryEvent
+    {
+        public int Entitlements { get; set; }
+        public int Vehicles { get; set; }
+    }
+
     public sealed class GenericLogEvent : TelemetryEvent
     {
         public string RuleId { get; }

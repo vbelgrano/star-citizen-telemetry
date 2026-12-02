@@ -292,6 +292,9 @@ namespace SCTelemetry.Telemetry.Localization
             ["toca para ponerle nombre"] = "tap to set a name", ["debería estar al llegar"] = "should be there on arrival",
             ["Aproximada (según el viaje cuántico)"] = "Approximate (based on quantum travel)",
             ["Sin imagen ni holograma para esta nave"] = "No image or hologram for this ship",
+            ["Lesiones tratadas"] = "Injuries treated", ["cabeza"] = "head", ["torso"] = "torso",
+            ["brazo izquierdo"] = "left arm", ["brazo derecho"] = "right arm",
+            ["pierna izquierda"] = "left leg", ["pierna derecha"] = "right leg",
             ["INGRESADO (comercio)"] = "EARNED (trading)", ["PREMIOS DE MISIÓN"] = "MISSION REWARDS",
         };
 
@@ -302,6 +305,11 @@ namespace SCTelemetry.Telemetry.Localization
             ("{0}: aviso", "{0}: warning"), ("{0}: crítico", "{0}: critical"), ("Se guardan en: {0}", "Saved in: {0}"),
             // Barra superior
             ("Sesión {0}", "Session {0}"),
+            ("En cola: puesto {0} · ~{1}", "In queue: position {0} · ~{1}"),
+            ("{0} naves en tu flota", "{0} ships in your fleet"),
+            ("Has muerto al destruirse {0}", "You died when {0} was destroyed"),
+            ("Ruta de {0} a {1}: obstrucción, se rodea", "Route from {0} to {1}: obstruction, going around"),
+            ("Cirugía en cama médica: {0}", "Med bed surgery: {0}"),
             ("Tablets · esperando (puerto {0})", "Tablets · waiting (port {0})"),
             ("Tablets · {0} conectada(s)", "Tablets · {0} connected"),
             ("PC · conectando con {0}", "PC · connecting to {0}"),

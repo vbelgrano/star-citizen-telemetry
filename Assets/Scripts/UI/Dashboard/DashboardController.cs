@@ -254,6 +254,13 @@ namespace SCTelemetry.UI.Dashboard
             RefreshSoundPill();
 
             var s = _hub.State;
+            // Cola de entrada al juego: el servidor la repite cada pocos minutos; pasado un rato se da por terminada
+            if (s?.LoginQueueUtc != null && s.LoginQueuePosition.HasValue && s.LoginQueueEtaSeconds.HasValue
+                && (DateTime.UtcNow - s.LoginQueueUtc.Value).TotalMinutes < 5 && _hub.Mode == TelemetrySourceMode.Live)
+            {
+                Ui.Set(_sessionTime, $"En cola: puesto {s.LoginQueuePosition.Value:N0} · ~{Duration(TimeSpan.FromSeconds(s.LoginQueueEtaSeconds.Value))}");
+                return;
+            }
             if (s?.SessionStartedUtc != null && _hub.Mode == TelemetrySourceMode.Live)
             {
                 var span = DateTime.UtcNow - s.SessionStartedUtc.Value;
