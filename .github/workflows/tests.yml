@@ -1,0 +1,34 @@
+name: Tests
+
+# Tests sin Unity: el código sin dependencias del motor y los tests de EditMode se compilan y ejecutan con .NET
+# (Tools/Tests.DotNet). Los tests que necesitan logs reales de Star Citizen se saltan solos si no los encuentran.
+on:
+  push:
+    branches: [develop, main, "release/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dotnet-tests:
+    name: Tests .NET (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+          dotnet-quality: preview
+
+      - name: Ejecutar los tests
+        run: dotnet test Tools/Tests.DotNet --configuration Release --verbosity normal
