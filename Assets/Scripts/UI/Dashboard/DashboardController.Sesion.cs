@@ -53,7 +53,8 @@ namespace SCTelemetry.UI.Dashboard
             _sInLocation = new IconStat(sg, IconKind.Location, "EN ESTE LUGAR");
             _sVehicles = Ui.Label(st, "list-sub");
 
-            var ec = _root.Q("se-economy");
+            // Economía y combate: datos y lista en un único scroll (con la rueda se mueve todo, como en Sesión)
+            var ec = Ui.Scroll(_root.Q("se-economy"));
             var eg = Ui.Box(ec, "stats istat-grid istat-grid-2");
             MakeResponsiveGrid(eg);
             _eSpent = new IconStat(eg, IconKind.Money, "GASTADO", "aUEC");
@@ -61,15 +62,15 @@ namespace SCTelemetry.UI.Dashboard
             _eAwards = new IconStat(eg, IconKind.Money, "PREMIOS DE MISIÓN", "aUEC");
             _eRate = new IconStat(eg, IconKind.Chart, "BALANCE POR HORA", "aUEC/h");
             _eCargo = new IconStat(eg, IconKind.Ship, "MERCANCÍA (COMPRA − VENTA)", "SCU");
-            _eTx = Ui.Scroll(ec);
+            _eTx = Ui.Box(ec, null);
 
-            var cb = _root.Q("se-combat");
+            var cb = Ui.Scroll(_root.Q("se-combat"));
             var cg = Ui.Box(cb, "stats istat-grid istat-grid-2");
             MakeResponsiveGrid(cg);
             _kDeaths = new IconStat(cg, IconKind.Skull, "MUERTES");
             _kKills = new IconStat(cg, IconKind.Weapon, "BAJAS");
             _kDestroyed = new IconStat(cg, IconKind.Hull, "NAVES PERDIDAS");
-            _kList = Ui.Scroll(cb);
+            _kList = Ui.Box(cb, null);
 
             BuildActivity();
         }
