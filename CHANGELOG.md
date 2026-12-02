@@ -12,6 +12,8 @@
 - Nuevas señales del log: muerte al destruirse la nave, ruta cuántica con obstrucción, cola de entrada al juego,
   cirugía en cama médica (solo borra las lesiones operadas) y tamaño de la flota.
 - Paleta para daltonismo en Ajustes.
+- **Mientras no mirabas:** al volver a la app (o a la tablet) tras más de 45 s fuera, un aviso resume lo importante que
+  pasó: muertes, contratos, lesiones nuevas... Se cierra solo a los 90 s.
 - **Estadísticas por nave** en Historial: horas y aUEC por hora de las tres naves más usadas (una sesión con varias
   naves reparte tiempo y balance a partes iguales).
 - **Cuaderno de a bordo:** toca una sesión del Historial y se resume en líneas legibles (duración, naves, lugares,

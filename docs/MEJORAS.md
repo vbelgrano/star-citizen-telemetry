@@ -194,3 +194,8 @@ Revisados los 91 logs: no hay ningún aviso ni línea con los puntos de reputaci
 canal gRPC del juego con el servicio de reputación de CIG (`ReputationService`), sin contenido, y el texto de plantilla
 `~mission(ReputationRank)` sin resolver en avisos de contratos compartidos. La API local (`Protos/`) tampoco expone
 reputación. Se podrá añadir si CIG la publica en la telemetría; mientras tanto no se puede mostrar.
+
+## 8. Hechas durante la 0.2 (ideas de diferenciación)
+- ✅ Cuaderno de a bordo, rentabilidad por hora y estadísticas por nave en Historial.
+- ✅ "Mientras no mirabas": aviso al volver a la app (`AwayDigest`, `DashboardController.Away.cs`).
+- Pendiente para la 0.3: alerta predictiva de combustible (llegar al destino con margen) y overlay ampliado.
