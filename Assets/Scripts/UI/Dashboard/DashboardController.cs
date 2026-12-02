@@ -115,6 +115,7 @@ namespace SCTelemetry.UI.Dashboard
             // Textos fijos del UXML (títulos de tarjetas, cabeceras...). Los creados por código pasan por Ui.Label/Ui.Set.
             if (_hub == null) _hub = TelemetryHub.Instance;
             if (_hub != null) Loc.Language = Loc.Parse(_hub.Settings.language);
+            if (_hub != null) _hub.ShipFuelProvider = ShipFuelFor;
             _builtLanguage = Loc.Language;
             _root.Query<TextElement>().ForEach(t => { if (!string.IsNullOrEmpty(t.text)) t.text = Loc.T(t.text); });
 
@@ -452,6 +453,13 @@ namespace SCTelemetry.UI.Dashboard
             t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes:00} min" : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes} min" : $"{t.Seconds} s";
 
         /// <summary>Severidad para algo "malo cuando baja" con los umbrales dados.</summary>
+        /// <summary>Autonomía propia de la ficha de la nave (0 = la de Ajustes).</summary>
+        private static (float warn, float crit) ShipFuelFor(string className)
+        {
+            var ship = string.IsNullOrEmpty(className) ? null : SCTelemetry.UI.Ships.ShipCatalog.Find(className);
+            return ship == null ? default : (ship.fuelMinutesWarn, ship.fuelMinutesCrit);
+        }
+
         private static Severity Low(float ratio, float warn, float crit) => AlertThresholds.Low(ratio, warn, crit).ToSeverity();
     }
 }

@@ -24,5 +24,11 @@ namespace SCTelemetry.UI.Ships
         public int crew;
         public int cargoScu;
         [TextArea] public string notes;
+
+        [Header("Avisos propios de esta nave (0 = usar los de Ajustes)")]
+        [Tooltip("Minutos de hidrógeno por debajo de los cuales avisa. 0 = el valor global de Ajustes.")]
+        public float fuelMinutesWarn;
+        [Tooltip("Minutos de hidrógeno por debajo de los cuales es crítico. 0 = el valor global de Ajustes.")]
+        public float fuelMinutesCrit;
     }
 }

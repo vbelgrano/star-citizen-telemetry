@@ -95,8 +95,18 @@ namespace SCTelemetry.Telemetry.State
             : c < BodyTempLowWarn || c > BodyTempHighWarn ? AlertLevel.Warning
             : AlertLevel.Normal;
 
+        /// <summary>
+        /// Autonomía propia de la nave actual (de su ficha). 0 = sin valor: se usan los de Ajustes. Lo fija el Hub en
+        /// cada evaluación; no se guarda.
+        /// </summary>
+        [NonSerialized] public float ShipFuelMinutesWarn, ShipFuelMinutesCrit;
+
+        public float EffectiveFuelMinutesWarn => ShipFuelMinutesWarn > 0 ? ShipFuelMinutesWarn : FuelMinutesWarn;
+        public float EffectiveFuelMinutesCrit => ShipFuelMinutesCrit > 0 ? ShipFuelMinutesCrit : FuelMinutesCrit;
+
         public AlertLevel FuelTimeLeft(TimeSpan? left) =>
-            !left.HasValue ? AlertLevel.Normal : Low((float)left.Value.TotalMinutes, FuelMinutesWarn, FuelMinutesCrit);
+            !left.HasValue ? AlertLevel.Normal
+            : Low((float)left.Value.TotalMinutes, EffectiveFuelMinutesWarn, EffectiveFuelMinutesCrit);
 
         public AlertLevel GForce(Gauge? g) =>
             !g.HasValue || g.Value.Max <= 0 ? AlertLevel.Normal : High(g.Value.Current / g.Value.Max, GWarn, GCrit);
