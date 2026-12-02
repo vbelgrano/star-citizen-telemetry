@@ -161,7 +161,7 @@ propia rama `feature/*` desde `develop`.
 
 | Versión | Contenido | Estado |
 |---|---|---|
-| **0.2** | PNG, balance corregido + premios, overlay para OBS, señales del log (muerte, ruta bloqueada, cola de login, cama médica, flota), paleta para daltonismo, test de traducciones, GitHub Actions | **Hecho en `develop`**; falta comprobarlo en Unity, compilar las builds y publicar la release (versión ya en 0.2.0) |
+| **0.2** | PNG, balance corregido + premios, overlay para OBS, señales del log (muerte, ruta bloqueada, cola de login, cama médica, flota), paleta para daltonismo, test de traducciones, GitHub Actions | **Publicada (2/12/2026)** |
 | **0.3** | Atraque (autoatraque fallido, tubo ocupado), tiradas de nave del hangar, perfiles de umbrales por nave | Por hacer |
 | **0.4** | Notificaciones en la tablet, accesibilidad ampliada (tamaño de letra, teclado), instalador y firma | Por hacer; las notificaciones necesitan el paquete *Mobile Notifications* de Unity |
 | **0.5 / 1.0** | Verificación de 5.0 y acciones desde la tablet, paquete de naves aparte | Depende de CIG (5.0) |

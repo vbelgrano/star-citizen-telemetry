@@ -1,8 +1,9 @@
-# Estado del proyecto (1 de diciembre de 2026)
+# Estado del proyecto (2 de diciembre de 2026)
 
 Nota interna de trabajo. Ideas y mejoras pendientes: [MEJORAS.md](MEJORAS.md).
 
 ## Publicado
+- **0.2.0** en GitHub (Windows, Android y Linux, con naves). Detalle en [CHANGELOG.md](../CHANGELOG.md).
 - **0.1.0** en GitHub (Release con Windows, Android y Linux, con las naves incluidas), más las capturas del README.
   Historial reiniciado: un único commit inicial, rama `release/0.1.0` y tag `v0.1.0`.
 
@@ -19,18 +20,16 @@ Nota interna de trabajo. Ideas y mejoras pendientes: [MEJORAS.md](MEJORAS.md).
 - Copia local en `Documentos\SC Telemetry backup` (historial git en `repo.bundle` y los ficheros de naves).
   Se recupera con `git clone repo.bundle carpeta`.
 
-## En `develop`, sin publicar (0.2.0)
-Balance corregido y premios de misión, overlay para OBS, imágenes en PNG, historial que se rellena al analizar, cinco
-señales nuevas del log, paleta para daltonismo, test de traducciones, GitHub Actions, autonomía por nave, rentabilidad por hora y cuaderno de
-a bordo en Historial. Detalle en
-[CHANGELOG.md](../CHANGELOG.md). La versión del proyecto ya es 0.2.0.
+## 0.2.0 (publicada el 2/12/2026)
+Balance corregido y premios de misión, overlay para OBS, imágenes en PNG, historial que se rellena al analizar (con
+rentabilidad por hora, estadísticas por nave y cuaderno de a bordo), aviso "mientras no mirabas", señales nuevas del
+log, paleta para daltonismo, autonomía por ficha de nave, interruptores y deslizadores con estilo HUD, test de
+traducciones y GitHub Actions. Detalle en [CHANGELOG.md](../CHANGELOG.md).
 
 ## Pendiente
-- Abrir Unity, comprobar lo de la 0.2 (incluidos el cuaderno de a bordo y la rentabilidad del Historial) (lista en [MEJORAS.md](MEJORAS.md), "Pendiente de comprobar") y subir los
-  `.meta` que regenere Unity.
-- Compilar las tres builds con el menú de naves activado y publicar la release 0.2.0 (el tamaño del APK es de 232 MB).
 - Comprobar que el workflow de GitHub Actions funciona en GitHub.
-- Perfiles de umbrales por nave y notificaciones en la tablet: exigen más trabajo (ver MEJORAS.md).
+- 0.3: atraque, tiradas de nave del hangar, alerta predictiva de combustible y overlay ampliado (ver MEJORAS.md).
+- 0.4: notificaciones en la tablet (necesitan el paquete Mobile Notifications de Unity).
 - Tres naves sin holo (Anvil F7A, Anvil F8C, Kruger P-52): muestran "Sin imagen ni holograma para esta nave".
 
 ## Permisos necesarios para publicar las naves

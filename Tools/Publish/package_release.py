@@ -3,7 +3,7 @@ Empaqueta las builds para una GitHub Release.
 
     python Tools/Publish/package_release.py 0.2.0 [--check TEXTO ...]
 
-Lee Builds/Windows/SC Telemetry X.Y.Z, Builds/Android/SC Telemetry X.Y.Z/SC Telemetry.apk y Builds/Linux, y deja en
+Lee Builds/Windows/SC Telemetry X.Y.Z, Builds/Android/SC Telemetry X.Y.Z/SC Telemetry.apk y Builds/Linux/SC Telemetry X.Y.Z (o Builds/Linux), y deja en
 Builds/Release: SCTelemetry-Windows.zip, SCTelemetry.apk y SCTelemetry-Linux.tar.gz (los nombres que enlaza el README).
 Excluye las carpetas *_DoNotShip, pone permisos de ejecución en Linux y busca datos personales dentro: la carpeta de tu
 usuario, los emails del historial de git que no sean el anónimo de GitHub y los textos que pases con --check
@@ -52,7 +52,9 @@ def main():
 
     win = os.path.join(BUILDS, "Windows", f"SC Telemetry {a.version}")
     apk = os.path.join(BUILDS, "Android", f"SC Telemetry {a.version}", "SC Telemetry.apk")
-    lin = os.path.join(BUILDS, "Linux")
+    lin = os.path.join(BUILDS, "Linux", f"SC Telemetry {a.version}")
+    if not os.path.isdir(lin):
+        lin = os.path.join(BUILDS, "Linux")  # compatibilidad: build de Linux sin carpeta de versión
     out = os.path.join(BUILDS, "Release")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
