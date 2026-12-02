@@ -139,8 +139,7 @@ namespace SCTelemetry.UI.Dashboard
 
             var best = t.BestSession;
             Ui.Set(_historyTop,
-                (best != null ? Loc.T($"Mejor sesión: {best.StartUtc.ToLocalTime().ToString("dd/MM", Es)} · {best.Net.ToString("N0", Es)} aUEC") + "
-" : "") +
+                (best != null ? Loc.T($"Mejor sesión: {best.StartUtc.ToLocalTime().ToString("dd/MM", Es)} · {best.Net.ToString("N0", Es)} aUEC") + "\n" : "") +
                 (t.TopVehicles.Count > 0 ? "Naves más usadas: " + string.Join(" · ", t.TopVehicles.Select(v => $"{v.name} ({v.sessions})")) : "") +
                 (t.TopLocations.Count > 0 ? "\nLugares más visitados: " + string.Join(" · ", t.TopLocations.Select(v => $"{v.name} ({v.sessions})")) : ""));
 
