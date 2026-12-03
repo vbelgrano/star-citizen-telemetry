@@ -79,6 +79,11 @@ namespace SCTelemetry.Tests
             Assert.AreEqual(9, s.ProfileFor("ann-MISL").Priority);
             Assert.AreEqual(AlertSound.Critical, s.Update(A(("ann-MISL", AlertLevel.Critical)), 0).sound);
             Assert.AreEqual(AlertSound.Critical, s.Update(A(("ann-MISL", AlertLevel.Critical)), 3.1).sound, "Misil: cada 3 s");
+
+            var radar = new AlertSoundScheduler();
+            Assert.AreEqual(AlertSound.Danger, radar.Update(A(("ann-RADR", AlertLevel.Warning)), 0).sound, "Radar: sirena");
+            Assert.AreEqual(AlertSound.None, radar.Update(A(("ann-RADR", AlertLevel.Warning)), 3).sound);
+            Assert.AreEqual(AlertSound.Danger, radar.Update(A(("ann-RADR", AlertLevel.Warning)), 6.1).sound, "Se repite a los 6 s");
         }
 
         [Test]

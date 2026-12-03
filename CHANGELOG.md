@@ -1,5 +1,8 @@
 # Cambios
 
+## Sin publicar (0.2.1)
+- Radar: cuando te fijan suena una sirena de peligro (antes un pip suave) y se repite mientras dure.
+
 ## 0.2.0 — 2 de diciembre de 2026
 - **Balance corregido:** las ventas de mercancía rechazadas por el servidor ya no cuentan como ingreso (se llegaban a
   sumar más de 100 millones). El historial recalcula todas las sesiones al abrirse.

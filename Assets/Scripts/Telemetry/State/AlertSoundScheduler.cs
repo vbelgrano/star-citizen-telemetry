@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace SCTelemetry.Telemetry.State
 {
     /// <summary>Tipos de sonido (los genera el componente de audio de Unity; aquí solo se decide cuál y cuándo).</summary>
-    public enum AlertSound { None, Soft, Double, Low, Falling, Critical, Chime, Success }
+    public enum AlertSound { None, Soft, Double, Low, Falling, Critical, Chime, Success, Danger }
 
     /// <summary>Cómo suena un aviso: sonido por nivel y cada cuántos segundos se repite (0 = solo al aparecer, &lt;0 = mudo).</summary>
     public sealed class SoundProfile
@@ -64,7 +64,9 @@ namespace SCTelemetry.Telemetry.State
             // Testigos
             Set("ann-*", new SoundProfile(CatAnnunciators, 3, AlertSound.Soft, 0, AlertSound.Critical, 30));
             Set("ann-MISL", new SoundProfile(CatAnnunciators, 9, AlertSound.Double, 5, AlertSound.Critical, 3));
-            Set("ann-HIT", new SoundProfile(CatAnnunciators, 6, AlertSound.Low, 0, AlertSound.Low, 0));
+            // Te tienen fijado en el radar: sirena de peligro, y se repite mientras dure
+            Set("ann-RADR", new SoundProfile(CatAnnunciators, 8, AlertSound.Danger, 6, AlertSound.Danger, 3));
+            Set("ann-HIT",new SoundProfile(CatAnnunciators, 6, AlertSound.Low, 0, AlertSound.Low, 0));
             Set("ann-PROX", new SoundProfile(CatAnnunciators, 2, AlertSound.None, -1, AlertSound.Soft, 4));
             // Constantes
             Set("health", new SoundProfile(CatVitals, 8, AlertSound.Falling, 120, AlertSound.Critical, 15));
