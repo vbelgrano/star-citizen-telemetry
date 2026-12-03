@@ -128,6 +128,7 @@ namespace SCTelemetry.Core
         [ContextMenu("Probar: grave (impacto, muerte)")] private void P5() => Preview(AlertSound.Low);
         [ContextMenu("Probar: campana (llegada cuántica)")] private void P6() => Preview(AlertSound.Chime);
         [ContextMenu("Probar: éxito (contrato completado)")] private void P7() => Preview(AlertSound.Success);
+        [ContextMenu("Probar: peligro (radar)")] private void P8() => Preview(AlertSound.Danger);
 
         private void Play(AlertSound sound, bool force = false)
         {
@@ -142,8 +143,38 @@ namespace SCTelemetry.Core
     {
         private const int Rate = 44100;
 
+        /// <summary>
+        /// Sirena de peligro: tres barridos ascendentes (520 → 1040 Hz) con armónicos impares, que suenan ásperos y se
+        /// distinguen de cualquier pitido de aviso.
+        /// </summary>
+        private static AudioClip CreateDanger()
+        {
+            const int sweeps = 3;
+            const float dur = 0.24f, gap = 0.05f, from = 520f, to = 1040f;
+            var data = new float[Mathf.CeilToInt((sweeps * (dur + gap) + 0.05f) * Rate)];
+            for (int s = 0; s < sweeps; s++)
+            {
+                int start = Mathf.RoundToInt(s * (dur + gap) * Rate);
+                int len = Mathf.RoundToInt(dur * Rate);
+                double phase = 0;
+                for (int i = 0; i < len && start + i < data.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    phase += 2 * Mathf.PI * Mathf.Lerp(from, to, t / dur) / Rate;
+                    float p = (float)phase;
+                    float w = Mathf.Sin(p) + 0.45f * Mathf.Sin(3 * p) + 0.22f * Mathf.Sin(5 * p);
+                    data[start + i] = 0.5f * Envelope(t, dur) * w;
+                }
+            }
+            var clip = AudioClip.Create("sct-" + AlertSound.Danger, data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
         public static AudioClip Create(AlertSound sound)
         {
+            if (sound == AlertSound.Danger) return CreateDanger();
+
             var notes = sound switch
             {
                 AlertSound.Soft => new[] { (880f, 0.11f, 0f) },
