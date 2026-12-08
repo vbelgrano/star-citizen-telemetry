@@ -246,7 +246,10 @@ namespace SCTelemetry.Relay
             w.Write(id);
             w.Write(sessions?.Count ?? 0);
             if (sessions != null)
+            {
                 foreach (var s in sessions) SCTelemetry.Telemetry.History.SessionHistory.WriteSummary(w, s);
+                foreach (var s in sessions) SCTelemetry.Telemetry.History.SessionHistory.WriteMoney(w, s);
+            }
         });
 
         public static (int id, SCTelemetry.Telemetry.History.SessionSummary[] sessions) ReadHistoryResponse(byte[] p) => Read(p, r =>
@@ -255,6 +258,9 @@ namespace SCTelemetry.Relay
             int n = r.ReadInt32();
             var a = new SCTelemetry.Telemetry.History.SessionSummary[n];
             for (int i = 0; i < n; i++) a[i] = SCTelemetry.Telemetry.History.SessionHistory.ReadSummary(r);
+            // Un PC con una versión anterior no envía este bloque
+            if (r.BaseStream.Position < r.BaseStream.Length)
+                for (int i = 0; i < n; i++) SCTelemetry.Telemetry.History.SessionHistory.ReadMoney(r, a[i]);
             return (id, a);
         });
 

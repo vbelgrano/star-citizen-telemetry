@@ -1,6 +1,10 @@
 # Cambios
 
 ## Sin publicar (0.2.1)
+- **Balance del historial más fiel:** las compras de naves y equipo de nave van aparte y ya no cuentan como pérdida; el
+  dato calculado con el log pasa a llamarse "Balance en el log".
+- **Saldo real:** el historial guarda el saldo que da la API del juego en las sesiones jugadas con la app abierta
+  (incluye los pagos de misiones, que el log casi nunca recoge). El historial se recalcula una vez.
 - **Lesiones corregidas:** tumbarte en una cama médica ya no borra las lesiones de Piloto; solo desaparecen las que la
   cama llega a operar.
 - Radar: cuando te fijan suena una sirena de peligro (antes un pip suave) y se repite mientras dure.

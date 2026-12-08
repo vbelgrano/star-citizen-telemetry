@@ -96,7 +96,7 @@ namespace SCTelemetry.UI.Dashboard
 
         private static string ShipStatLine(ShipStat v)
         {
-            string net = v.Hours > 0.05 ? (v.NetPerHour >= 0 ? "+" : "-") + System.Math.Abs(v.NetPerHour).ToString("N0", Es) : "·";
+            string net = v.NetHours > 0.05 ? (v.NetPerHour >= 0 ? "+" : "-") + System.Math.Abs(v.NetPerHour).ToString("N0", Es) : "·";
             return $"{v.Name} · {v.Hours.ToString("N1", Es)} h · {net}";
         }
 
@@ -135,19 +135,23 @@ namespace SCTelemetry.UI.Dashboard
             new IconStat(_historyTotals, IconKind.Clock, "TIEMPO DE JUEGO", "h").Set(t.PlayTime.TotalHours.ToString("N1", Es), Severity.On);
             new IconStat(_historyTotals, IconKind.Quantum, "SALTOS CUÁNTICOS").Set(t.QuantumJumps.ToString("N0", Es), Severity.On);
             new IconStat(_historyTotals, IconKind.Mission, "MISIONES COMPLETADAS").Set(t.MissionsCompleted.ToString("N0", Es), Severity.On);
-            new IconStat(_historyTotals, IconKind.Money, "GASTADO", "aUEC").Set(t.Spent.ToString("N0", Es), Severity.On);
+            new IconStat(_historyTotals, IconKind.Money, "GASTO CORRIENTE", "aUEC").Set(t.OperatingSpent.ToString("N0", Es), Severity.On);
             new IconStat(_historyTotals, IconKind.Money, "INGRESADO (comercio)", "aUEC").Set(t.Earned.ToString("N0", Es), Severity.Ok);
             new IconStat(_historyTotals, IconKind.Hull, "NAVES PERDIDAS").Set(t.OwnVehiclesLost.ToString("N0", Es), t.OwnVehiclesLost > 0 ? Severity.Warn : Severity.Ok);
 
-            // Rentabilidad: aUEC por hora de juego en el universo persistente (los ingresos solo se conocen por el log)
+            // Rentabilidad: aUEC por hora en el universo persistente. El log no recoge casi ningún pago de misión;
+            // el saldo real sí, pero solo en las sesiones jugadas con la app abierta
             _historyRates.Clear();
             new IconStat(_historyRates, IconKind.Money, "COMERCIO / HORA", "aUEC/h").Set(t.CommercePerHour.ToString("N0", Es), Severity.On);
             new IconStat(_historyRates, IconKind.Mission, "PREMIOS DE MISIÓN / HORA", "aUEC/h").Set(t.AwardsPerHour.ToString("N0", Es), Severity.On);
-            new IconStat(_historyRates, IconKind.Money, "BALANCE / HORA", "aUEC/h").Set(t.NetPerHour.ToString("N0", Es), t.NetPerHour >= 0 ? Severity.Ok : Severity.Warn);
+            new IconStat(_historyRates, IconKind.Money, "BALANCE EN EL LOG / HORA", "aUEC/h").Set(t.NetPerHour.ToString("N0", Es), t.NetPerHour >= 0 ? Severity.Ok : Severity.Warn);
+            new IconStat(_historyRates, IconKind.Money, "SALDO REAL / HORA", "aUEC/h").Set(
+                t.RealHours > 0.05 ? t.RealPerHour.ToString("N0", Es) : "—", t.RealPerHour >= 0 ? Severity.Ok : Severity.Warn);
 
             var best = t.BestSession;
             Ui.Set(_historyTop,
-                (best != null ? Loc.T($"Mejor sesión: {best.StartUtc.ToLocalTime().ToString("dd/MM", Es)} · {best.Net.ToString("N0", Es)} aUEC") + "\n" : "") +
+                (t.Invested > 0 ? Loc.T($"Naves y equipo comprados: {t.Invested.ToString("N0", Es)} aUEC") + "\n" : "") +
+                (best != null ? Loc.T($"Mejor sesión: {best.StartUtc.ToLocalTime().ToString("dd/MM", Es)} · {best.Result.ToString("N0", Es)} aUEC") + "\n" : "") +
                 (t.ShipStats.Count > 0 ? Loc.T("Naves más usadas (horas · aUEC/h):") + "\n" + string.Join("\n", t.ShipStats.Take(3).Select(v => ShipStatLine(v))) : "") +
                 (t.TopLocations.Count > 0 ? "\nLugares más visitados: " + string.Join(" · ", t.TopLocations.Select(v => $"{v.name} ({v.sessions})")) : ""));
 

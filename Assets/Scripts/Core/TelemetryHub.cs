@@ -231,6 +231,8 @@ namespace SCTelemetry.Core
 
         /// <summary>Historial de sesiones (logbackups de todos los canales). null en Remote (los logs están en el PC).</summary>
         public SessionHistory History { get; private set; }
+        private WalletLedger _wallet;
+        private WalletLedger Wallet => _wallet ??= new WalletLedger(Path.Combine(Application.persistentDataPath, "wallet.txt"));
 
         /// <summary>Se dispara (hilo principal) cuando llega telemetría nueva.</summary>
         public event Action<LiveTelemetrySnapshot> LiveUpdated;
@@ -317,7 +319,7 @@ namespace SCTelemetry.Core
                 FetchRemoteHistory();
                 return;
             }
-            History ??= new SessionHistory(Path.Combine(Application.persistentDataPath, "history.bin"));
+            History ??= new SessionHistory(Path.Combine(Application.persistentDataPath, "history.bin"), Wallet);
             if (History.IsLoading) return;
             var files = GameLogLocator.FindAllBackupLogs(InstallRoot);
             var history = History;
@@ -397,6 +399,7 @@ namespace SCTelemetry.Core
             StopRemote();
             StopRelayServer();
             StopOverlay();
+            _wallet?.Save();
         }
 
         private void OnDestroy()
@@ -753,6 +756,15 @@ namespace SCTelemetry.Core
             }
         }
 
+        /// <summary>Anota el saldo real de la sesión para el Historial (solo en el PC y con el log ya al día).</summary>
+        private void RecordWallet(LiveTelemetrySnapshot snap)
+        {
+            if (role == TelemetryRole.Remote || Mode != TelemetrySourceMode.Live) return;
+            if (Pipeline == null || Pipeline.IsCatchingUp) return;
+            if (State.SessionStartedUtc is DateTime start && State.UecBalance is long balance)
+                Wallet.Record(start, balance, snap.LastFrameUtc);
+        }
+
         // ═══════════════════════ Bucle principal ═══════════════════════
 
         private void Update()
@@ -775,6 +787,7 @@ namespace SCTelemetry.Core
                 {
                     Live = snap;
                     State.ApplyLive(snap, DateTime.UtcNow);
+                    RecordWallet(snap);
                     Trends.Add(snap, snap.LastFrameUtc);
                     LiveUpdated?.Invoke(snap);
                 }

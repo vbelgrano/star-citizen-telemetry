@@ -15,8 +15,10 @@ namespace SCTelemetry.Telemetry.History
         public string Name { get; set; }
         public int Sessions { get; set; }
         public double Hours { get; set; }
+        /// <summary>Suma de <see cref="SessionSummary.Result"/> repartida entre las naves, y las horas a las que corresponde.</summary>
         public double Net { get; set; }
-        public double NetPerHour => Hours > 0.05 ? Net / Hours : 0;
+        public double NetHours { get; set; }
+        public double NetPerHour => NetHours > 0.05 ? Net / NetHours : 0;
     }
 
     public sealed class HistoryTotals
@@ -33,9 +35,17 @@ namespace SCTelemetry.Telemetry.History
         public TimeSpan UniversePlayTime { get; set; }
         public double CommercePerHour => PerHour(Earned);
         public double AwardsPerHour => PerHour(Awards);
-        public double NetPerHour => PerHour(Earned + Awards - Spent);
+        /// <summary>Compras de vehículos y equipo de nave, incluidas en <see cref="Spent"/>.</summary>
+        public double Invested { get; set; }
+        public double OperatingSpent => Spent - Invested;
+        /// <summary>Balance registrado en el log por hora (sin naves ni equipo; faltan muchos pagos de misiones).</summary>
+        public double NetPerHour => PerHour(Earned + Awards - OperatingSpent);
+        /// <summary>Variación del saldo real en las sesiones vistas por la app, y las horas que cubren.</summary>
+        public double RealChange { get; set; }
+        public double RealHours { get; set; }
+        public double RealPerHour => RealHours > 0.05 ? RealChange / RealHours : 0;
         private double PerHour(double v) => UniversePlayTime.TotalHours > 0.05 ? v / UniversePlayTime.TotalHours : 0;
-        /// <summary>Sesión del universo con más balance (comercio + premios − gasto), si alguna ganó algo.</summary>
+        /// <summary>Sesión del universo en la que más se ganó (<see cref="SessionSummary.Result"/>), si alguna ganó algo.</summary>
         public SessionSummary BestSession { get; set; }
         /// <summary>Naves del universo persistente por horas de uso (las 5 primeras).</summary>
         public IReadOnlyList<ShipStat> ShipStats { get; set; } = Array.Empty<ShipStat>();
@@ -50,7 +60,7 @@ namespace SCTelemetry.Telemetry.History
     /// </summary>
     public sealed class SessionHistory
     {
-        private const int CacheVersion = 4; // 2: misiones abandonadas (<EndMission>); 3: ventas rechazadas ya no cuentan como ingreso; 4: premios de misión (Awards)
+        private const int CacheVersion = 5; // 2: misiones abandonadas (<EndMission>); 3: ventas rechazadas ya no cuentan como ingreso; 4: premios de misión (Awards); 5: compras de naves y equipo
 
         private readonly string _cachePath;
         private readonly object _sync = new object();
@@ -58,15 +68,33 @@ namespace SCTelemetry.Telemetry.History
         private List<SessionSummary> _sessions = new List<SessionSummary>();
 
         /// <summary>Sesiones de más reciente a más antigua.</summary>
-        public IReadOnlyList<SessionSummary> Sessions { get { lock (_sync) return _sessions; } }
+        public IReadOnlyList<SessionSummary> Sessions { get { lock (_sync) { ApplyWallet(_sessions); return _sessions; } } }
         public bool IsLoading { get; private set; }
         /// <summary>Progreso del análisis (0–1).</summary>
         public float Progress { get; private set; }
         public string LastError { get; private set; }
 
-        public SessionHistory(string cachePath)
+        private readonly WalletLedger _wallet;
+
+        public SessionHistory(string cachePath, WalletLedger wallet = null)
         {
             _cachePath = cachePath;
+            _wallet = wallet;
+        }
+
+        // En la tablet no hay libro de saldos: se respetan los datos que llegan del PC
+        private void ApplyWallet(List<SessionSummary> sessions)
+        {
+            if (_wallet == null) return;
+            foreach (var s in sessions)
+            {
+                var w = _wallet.Find(s.StartUtc);
+                if (w == null) continue;
+                s.WalletFromUtc = w.FromUtc;
+                s.WalletToUtc = w.ToUtc;
+                s.WalletStart = w.Start;
+                s.WalletEnd = w.End;
+            }
         }
 
         /// <summary>Analiza los ficheros (los que no estén ya en caché) y actualiza <see cref="Sessions"/>.</summary>
@@ -138,8 +166,11 @@ namespace SCTelemetry.Telemetry.History
                 Spent = s.Sum(x => x.Spent),
                 Earned = s.Sum(x => x.Earned),
                 Awards = s.Sum(x => x.Awards),
+                Invested = s.Sum(x => x.Invested),
+                RealChange = s.Sum(x => (double)x.RealChange),
+                RealHours = s.Where(x => x.HasRealBalance).Sum(x => x.RealHours),
                 UniversePlayTime = TimeSpan.FromTicks(s.Where(x => x.EnteredUniverse).Sum(x => x.Duration.Ticks)),
-                BestSession = s.Where(x => x.EnteredUniverse && x.Net > 0).OrderByDescending(x => x.Net).FirstOrDefault(),
+                BestSession = s.Where(x => x.EnteredUniverse && x.Result > 0).OrderByDescending(x => x.Result).FirstOrDefault(),
                 OwnVehiclesLost = s.Sum(x => x.OwnVehiclesLost),
                 ShipStats = ShipStatsOf(s),
                 TopVehicles = Top(s.SelectMany(x => x.Vehicles)),
@@ -153,11 +184,11 @@ namespace SCTelemetry.Telemetry.History
             foreach (var x in sessions)
             {
                 if (!x.EnteredUniverse || x.Vehicles.Count == 0) continue;
-                double n = x.Vehicles.Count, hours = x.Duration.TotalHours / n, net = x.Net / n;
+                double n = x.Vehicles.Count, hours = x.Duration.TotalHours / n, net = x.Result / n, netHours = x.ResultHours / n;
                 foreach (var v in x.Vehicles.Distinct(StringComparer.OrdinalIgnoreCase))
                 {
                     if (!by.TryGetValue(v, out var st)) by[v] = st = new ShipStat { Name = v };
-                    st.Sessions++; st.Hours += hours; st.Net += net;
+                    st.Sessions++; st.Hours += hours; st.Net += net; st.NetHours += netHours;
                 }
             }
             return by.Values.OrderByDescending(v => v.Hours).ThenBy(v => v.Name).Take(5).ToArray();
@@ -181,6 +212,7 @@ namespace SCTelemetry.Telemetry.History
                     for (int i = 0; i < n; i++)
                     {
                         var s = ReadSummary(br);
+                        ReadMoney(br, s);
                         d[s.FilePath] = s;
                     }
                     _cache = d;
@@ -204,7 +236,7 @@ namespace SCTelemetry.Telemetry.History
                 {
                     bw.Write(CacheVersion);
                     bw.Write(_cache.Count);
-                    foreach (var s in _cache.Values) WriteSummary(bw, s);
+                    foreach (var s in _cache.Values) { WriteSummary(bw, s); WriteMoney(bw, s); }
                 }
                 if (File.Exists(_cachePath)) File.Delete(_cachePath);
                 File.Move(tmp, _cachePath);
@@ -283,6 +315,32 @@ namespace SCTelemetry.Telemetry.History
             Vehicles = ReadList(br),
             Locations = ReadList(br),
         };
+
+        /// <summary>
+        /// Inversiones y saldo real. Van aparte de <see cref="WriteSummary"/> para que una tablet con una versión
+        /// anterior siga entendiendo el historial (el relé los envía detrás de todas las sesiones).
+        /// </summary>
+        public static void WriteMoney(BinaryWriter bw, SessionSummary s)
+        {
+            bw.Write(s.Investments.Count);
+            foreach (var (time, amount) in s.Investments) { bw.Write(time.ToBinary()); bw.Write(amount); }
+            bw.Write(s.WalletFromUtc.ToBinary());
+            bw.Write(s.WalletToUtc.ToBinary());
+            bw.Write(s.WalletStart);
+            bw.Write(s.WalletEnd);
+        }
+
+        public static void ReadMoney(BinaryReader br, SessionSummary s)
+        {
+            int n = br.ReadInt32();
+            var l = new List<(DateTime, double)>(n);
+            for (int i = 0; i < n; i++) l.Add((DateTime.FromBinary(br.ReadInt64()), br.ReadDouble()));
+            s.Investments = l;
+            s.WalletFromUtc = DateTime.FromBinary(br.ReadInt64());
+            s.WalletToUtc = DateTime.FromBinary(br.ReadInt64());
+            s.WalletStart = br.ReadInt64();
+            s.WalletEnd = br.ReadInt64();
+        }
 
         private static List<string> ReadList(BinaryReader br)
         {

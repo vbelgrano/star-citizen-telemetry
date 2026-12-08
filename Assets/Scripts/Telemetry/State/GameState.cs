@@ -103,6 +103,9 @@ namespace SCTelemetry.Telemetry.State
         }
         public double Spent { get; private set; }
         public double Earned { get; private set; }
+        /// <summary>Compras de vehículos y equipo de nave de la sesión (incluidas en <see cref="Spent"/>).</summary>
+        public IReadOnlyList<Transaction> Investments => _investments;
+        private readonly List<Transaction> _investments = new List<Transaction>();
         /// <summary>Premios de misión (aviso "Awarded N aUEC"); aparte del comercio.</summary>
         public double AwardsEarned { get; private set; }
         public IReadOnlyList<Transaction> Transactions => _transactions;
@@ -221,6 +224,7 @@ namespace SCTelemetry.Telemetry.State
             Earned = 0;
             AwardsEarned = 0;
             _transactions.Clear();
+            _investments.Clear();
             _destructions.Clear();
             Deaths = 0;
             Kills = 0;
@@ -584,6 +588,7 @@ namespace SCTelemetry.Telemetry.State
                         Shop = DisplayNames.Shop(p.ShopName),
                         Amount = -p.Price,
                         IsShopItem = true,
+                        IsInvestment = PurchaseKind.IsInvestment(p.ItemName),
                     }, hist);
                     break;
 
@@ -829,6 +834,7 @@ namespace SCTelemetry.Telemetry.State
         {
             _transactions.Insert(0, tx);
             Trim(_transactions, MaxTransactions);
+            if (tx.IsInvestment) _investments.Add(tx);
             if (tx.Amount < 0) Spent -= tx.Amount; else Earned += tx.Amount;
             AddTimeline(tx.TimeUtc, TimelineCategory.Economy, $"{tx.Description} · {Math.Abs(tx.Amount):N0} aUEC", tx.Shop, hist, false);
         }
