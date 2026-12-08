@@ -46,7 +46,7 @@ namespace SCTelemetry.Tests
         }
 
         [Test]
-        public void Injury_English_And_Spanish_ThenMedBedClears()
+        public void Injury_English_And_Spanish_MedBedEntryKeepsInjuries()
         {
             Notify("Minor Injury Detected - Left arm - Tier 3 Treatment Required: ");
             Notify("Lesión moderada detectada - Pierna derecha - Tratamiento de nivel 2 requerido: ");
@@ -66,8 +66,10 @@ namespace SCTelemetry.Tests
             Notify("Partial Paralysis : You arms are experiencing Partial Paralysis: ");
             Assert.IsTrue(_s.Injuries.Any(i => i.IsParalysis));
 
+            // Tumbarse restaura la salud, no cura las lesiones (eso lo dice la cirugía, ver LogSignalTests)
             Notify("Cama medica: La cama ha restaurado tu salud: ");
-            Assert.AreEqual(0, _s.Injuries.Count);
+            Assert.AreEqual(2, _s.Injuries.Count);
+            Assert.IsFalse(_s.Injuries.Any(i => i.IsParalysis));
         }
 
         [Test]

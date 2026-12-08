@@ -60,7 +60,7 @@ namespace SCTelemetry.Telemetry.State
         internal double Scu;
     }
 
-    /// <summary>Lesión del personaje (avisos del HUD). Se borran al curarse en una cama médica o al reaparecer.</summary>
+    /// <summary>Lesión del personaje (avisos del HUD). Se borran cuando la cama médica opera esa parte o al reaparecer.</summary>
     public sealed class InjuryInfo
     {
         public string BodyPart { get; internal set; }

@@ -259,7 +259,7 @@ servicios nuevos) y regenera el C#. Después:
 
 ## Avisos del HUD que se interpretan (Game.log)
 Además de misiones, zonas y economía, `GameState.Notifications.cs` saca datos de estos avisos (inglés y español):
-lesiones (parte del cuerpo, gravedad, nivel de tratamiento; se borran en la cama médica o al reaparecer), parálisis
+lesiones (parte del cuerpo, gravedad, nivel de tratamiento; se borran cuando la cirugía de la cama médica trata esa parte, o al reaparecer), parálisis
 parcial, órdenes de refinería completadas, grupo (entra, sale, líder, se disuelve), calibraciones de salto de otros
 miembros, canal de nave (nave y dueño) y hangar (cola con puesto y espera, hangar listo). La party: al crearla el juego
 solo avisa "Has creado grupo" (sin nombres) y los marcadores `<CPartyMarkerComponent RWES/UFES>` dan el id de cada
