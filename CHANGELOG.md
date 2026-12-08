@@ -2,6 +2,7 @@
 
 ## Sin publicar (0.2.1)
 - Radar: cuando te fijan suena una sirena de peligro (antes un pip suave) y se repite mientras dure.
+- Misil: alarma propia de pitidos rápidos y agudos, cada 2 s mientras dure, sea cual sea el nivel del testigo.
 
 ## 0.2.0 — 2 de diciembre de 2026
 - **Balance corregido:** las ventas de mercancía rechazadas por el servidor ya no cuentan como ingreso (se llegaban a

@@ -124,11 +124,12 @@ namespace SCTelemetry.Core
         [ContextMenu("Probar: suave (altura baja, aviso)")] private void P1() => Preview(AlertSound.Soft);
         [ContextMenu("Probar: doble (altura muy baja)")] private void P2() => Preview(AlertSound.Double);
         [ContextMenu("Probar: descendente (combustible, constantes)")] private void P3() => Preview(AlertSound.Falling);
-        [ContextMenu("Probar: crítico (misil, testigo grave)")] private void P4() => Preview(AlertSound.Critical);
+        [ContextMenu("Probar: crítico (testigo grave)")] private void P4() => Preview(AlertSound.Critical);
         [ContextMenu("Probar: grave (impacto, muerte)")] private void P5() => Preview(AlertSound.Low);
         [ContextMenu("Probar: campana (llegada cuántica)")] private void P6() => Preview(AlertSound.Chime);
         [ContextMenu("Probar: éxito (contrato completado)")] private void P7() => Preview(AlertSound.Success);
         [ContextMenu("Probar: peligro (radar)")] private void P8() => Preview(AlertSound.Danger);
+        [ContextMenu("Probar: misil")] private void P9() => Preview(AlertSound.Missile);
 
         private void Play(AlertSound sound, bool force = false)
         {
@@ -171,9 +172,35 @@ namespace SCTelemetry.Core
             return clip;
         }
 
+        /// <summary>
+        /// Alarma de misil: ráfaga de ocho pitidos agudos y muy rápidos, como un aviso de lanzamiento. No se parece a
+        /// la sirena del radar (barridos largos).
+        /// </summary>
+        private static AudioClip CreateMissile()
+        {
+            const int beeps = 8;
+            const float dur = 0.045f, gap = 0.035f, freq = 1850f;
+            var data = new float[Mathf.CeilToInt((beeps * (dur + gap) + 0.05f) * Rate)];
+            for (int b = 0; b < beeps; b++)
+            {
+                int start = Mathf.RoundToInt(b * (dur + gap) * Rate);
+                int len = Mathf.RoundToInt(dur * Rate);
+                for (int i = 0; i < len && start + i < data.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    float p = 2 * Mathf.PI * freq * t;
+                    data[start + i] = 0.5f * Envelope(t, dur) * (Mathf.Sin(p) + 0.35f * Mathf.Sin(3 * p));
+                }
+            }
+            var clip = AudioClip.Create("sct-" + AlertSound.Missile, data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
         public static AudioClip Create(AlertSound sound)
         {
             if (sound == AlertSound.Danger) return CreateDanger();
+            if (sound == AlertSound.Missile) return CreateMissile();
 
             var notes = sound switch
             {
