@@ -1,6 +1,8 @@
 # Cambios
 
 ## Sin publicar (0.2.1)
+- **Lesiones corregidas:** tumbarte en una cama médica ya no borra las lesiones de Piloto; solo desaparecen las que la
+  cama llega a operar.
 - Radar: cuando te fijan suena una sirena de peligro (antes un pip suave) y se repite mientras dure.
 - Misil: alarma propia de pitidos rápidos y agudos, cada 2 s mientras dure, sea cual sea el nivel del testigo.
 

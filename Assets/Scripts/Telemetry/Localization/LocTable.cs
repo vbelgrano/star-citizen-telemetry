@@ -164,7 +164,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["PILOTO "] = "PILOT ", ["ARTILLERO"] = "GUNNER", ["TRIPULANTE"] = "CREW",
             ["Sin lesiones"] = "No injuries", ["Parálisis parcial (brazos)"] = "Partial paralysis (arms)",
             ["Trátala con un opioide (p. ej. Roxaphen)"] = "Treat it with an opioid (e.g. Roxaphen)",
-            ["Se borran al curarte en una cama médica o al reaparecer."] = "Cleared when healed in a medical bed or on respawn.",
+            ["Se borran cuando la cama médica las opera o al reaparecer."] = "Cleared when a medical bed operates on them or on respawn.",
             ["leve"] = "minor", ["moderada"] = "moderate", ["grave"] = "severe", ["parálisis"] = "paralysis", ["Brazos"] = "Arms",
 
             // ── Navegación ──
@@ -280,7 +280,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["Telemetría en directo perdida"] = "Live telemetry lost", ["Entras en zona de armisticio"] = "You enter an armistice zone",
             ["Sales de la zona de armisticio"] = "You leave the armistice zone", ["Ahora eres el líder del grupo"] = "You are now the party leader",
             ["El grupo se ha disuelto"] = "The party has disbanded", ["Hangar listo"] = "Hangar ready",
-            ["Cama médica: salud restaurada"] = "Medical bed: health restored", ["Curado en la cama médica (lesiones tratadas)"] = "Healed in a medical bed (injuries treated)",
+            ["Cama médica: salud restaurada"] = "Medical bed: health restored",
             ["Parálisis parcial en los brazos"] = "Partial paralysis in the arms", ["Se trata con un opioide (p. ej. Roxaphen)"] = "Treated with an opioid (e.g. Roxaphen)",
             ["Pasa a recoger el material"] = "Go and collect the material", ["Contrato aceptado"] = "Contract accepted",
             ["Contrato completado"] = "Contract completed", ["Contrato fallido"] = "Contract failed", ["Contrato compartido"] = "Contract shared",

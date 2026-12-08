@@ -78,9 +78,10 @@ namespace SCTelemetry.Telemetry.State
             }
             if (MedBedHealed.IsMatch(text))
             {
-                bool had = _injuries.Count > 0;
-                _injuries.Clear();
-                AddTimeline(t, TimelineCategory.System, had ? "Curado en la cama médica (lesiones tratadas)" : "Cama médica: salud restaurada", null, hist, false);
+                // El aviso sale al tumbarse: restaura salud y NDS, pero las lesiones solo se curan con la cirugía
+                // (según el nivel de la cama), que llega en MedBedSurgeryEvent. La parálisis sí desaparece.
+                _injuries.RemoveAll(x => x.IsParalysis);
+                AddTimeline(t, TimelineCategory.System, "Cama médica: salud restaurada", null, hist, false);
                 return true;
             }
 

@@ -142,7 +142,7 @@ namespace SCTelemetry.UI.Dashboard
                 Ui.Label(col, "list-sub", i.IsParalysis ? "Trátala con un opioide (p. ej. Roxaphen)"
                     : $"Tratamiento de nivel {i.Tier} · {i.TimeUtc.ToLocalTime():HH:mm}");
             }
-            Ui.Label(_pInjuries, "list-sub", "Se borran al curarte en una cama médica o al reaparecer.");
+            Ui.Label(_pInjuries, "list-sub", "Se borran cuando la cama médica las opera o al reaparecer.");
         }
     }
 }
