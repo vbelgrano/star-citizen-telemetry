@@ -300,7 +300,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["Universo persistente"] = "Persistent universe", ["Solo menú"] = "Menu only", ["Cuaderno de a bordo"] = "Logbook", ["Copiar"] = "Copy", ["Copiado"] = "Copied", ["Toca una sesión para ver su cuaderno de a bordo."] = "Tap a session to see its logbook.",
             ["RESUMEN"] = "SUMMARY", ["RENTABILIDAD (por hora en el universo)"] = "PROFITABILITY (per hour in the universe)", ["CUADERNO DE A BORDO"] = "LOGBOOK",
             ["Naves más usadas (horas · aUEC/h):"] = "Most used ships (hours · aUEC/h):",
-            ["COMERCIO / HORA"] = "TRADE / HOUR", ["PREMIOS DE MISIÓN / HORA"] = "MISSION REWARDS / HOUR", ["BALANCE / HORA"] = "BALANCE / HOUR",
+            ["COMERCIO / HORA"] = "TRADE / HOUR", ["PREMIOS DE MISIÓN / HORA"] = "MISSION REWARDS / HOUR", ["BALANCE EN EL LOG / HORA"] = "LOGGED BALANCE / HOUR", ["SALDO REAL / HORA"] = "REAL BALANCE / HOUR", ["GASTO CORRIENTE"] = "RUNNING COSTS",
         };
 
         /// <summary>Plantillas: {0}, {1}… son huecos (que a su vez se intentan traducir).</summary>
@@ -319,7 +319,8 @@ namespace SCTelemetry.Telemetry.Localization
             ("Misiones: {0} completadas de {1} aceptadas, {2} falladas", "Missions: {0} completed of {1} accepted, {2} failed"),
             ("Misiones: {0} completadas de {1} aceptadas", "Missions: {0} completed of {1} accepted"),
             ("Comercio: ingresado {0} aUEC, gastado {1} aUEC", "Trade: earned {0} aUEC, spent {1} aUEC"),
-            ("Premios de misión: {0} aUEC", "Mission rewards: {0} aUEC"), ("Balance: {0} aUEC", "Balance: {0} aUEC"),
+            ("Premios de misión: {0} aUEC", "Mission rewards: {0} aUEC"), ("Balance registrado en el log: {0} aUEC", "Logged balance: {0} aUEC"),
+            ("Naves y equipo comprados: {0} aUEC", "Ships and equipment bought: {0} aUEC"), ("Saldo real: {0} aUEC en {1}", "Real balance: {0} aUEC in {1}"),
             ("Muertes: {0}", "Deaths: {0}"), ("Naves propias perdidas: {0}", "Own ships lost: {0}"),
             ("En cola: puesto {0} · ~{1}", "In queue: position {0} · ~{1}"),
             ("{0} naves en tu flota", "{0} ships in your fleet"),

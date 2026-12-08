@@ -56,6 +56,8 @@ namespace SCTelemetry.Telemetry.State
         public double Amount { get; internal set; }
         public bool Failed { get; internal set; }
         internal bool IsShopItem;
+        /// <summary>Compra de un vehículo o de equipo de nave (ver <see cref="PurchaseKind"/>).</summary>
+        public bool IsInvestment { get; internal set; }
         /// <summary>SCU de mercancía: + compra, − venta, 0 si no es comercio.</summary>
         internal double Scu;
     }

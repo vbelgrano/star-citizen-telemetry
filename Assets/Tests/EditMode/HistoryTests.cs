@@ -65,7 +65,7 @@ namespace SCTelemetry.Tests
                 var es = SessionJournal.Write(s);
                 StringAssert.Contains("Duración: 1 h 35 min", es);
                 StringAssert.Contains("Misiones: 3 completadas de 4 aceptadas, 1 falladas", es);
-                StringAssert.Contains("Balance: +15.000 aUEC", es);
+                StringAssert.Contains("Balance registrado en el log: +15.000 aUEC", es);
                 StringAssert.Contains("Muertes: 1", es);
 
                 SCTelemetry.Telemetry.Localization.Loc.Language = SCTelemetry.Telemetry.Localization.UiLanguage.English;

@@ -39,9 +39,29 @@ namespace SCTelemetry.Telemetry.History
         public List<string> Vehicles { get; set; } = new List<string>();
         public List<string> Locations { get; set; } = new List<string>();
 
+        /// <summary>Compras de vehículos y equipo de nave (incluidas en <see cref="Spent"/>), con su hora.</summary>
+        public List<(DateTime TimeUtc, double Amount)> Investments { get; set; } = new List<(DateTime, double)>();
+        public double Invested => Investments.Sum(x => x.Amount);
+
+        // Saldo real visto por la app (ver WalletLedger); vacío si no estaba abierta
+        public DateTime WalletFromUtc { get; set; }
+        public DateTime WalletToUtc { get; set; }
+        public long WalletStart { get; set; }
+        public long WalletEnd { get; set; }
+        public double RealHours => WalletToUtc > WalletFromUtc ? (WalletToUtc - WalletFromUtc).TotalHours : 0;
+        public bool HasRealBalance => RealHours > 0.05;
+        public long RealChange => HasRealBalance ? WalletEnd - WalletStart : 0;
+
         public double Balance => Earned - Spent;
-        /// <summary>Comercio + premios − gasto.</summary>
-        public double Net => Earned + Awards - Spent;
+        /// <summary>Balance registrado en el log: comercio + premios − gasto corriente (sin naves ni equipo).</summary>
+        public double Net => Earned + Awards - (Spent - Invested);
+        /// <summary>
+        /// Lo ganado sin contar inversiones: con saldo real, su variación más lo invertido en ese intervalo; si no, <see cref="Net"/>.
+        /// </summary>
+        public double Result => HasRealBalance
+            ? RealChange + Investments.Where(x => x.TimeUtc >= WalletFromUtc && x.TimeUtc <= WalletToUtc).Sum(x => x.Amount)
+            : Net;
+        public double ResultHours => HasRealBalance ? RealHours : Duration.TotalHours;
         public override string ToString() =>
             $"{StartUtc:yyyy-MM-dd HH:mm} [{Channel}] {Duration:hh\\:mm} saltos={QuantumJumps} misiones={MissionsCompleted}/{MissionsAccepted} " +
             $"gasto={Spent:N0} ingreso={Earned:N0} naves=[{string.Join(", ", Vehicles)}]";
@@ -156,6 +176,7 @@ namespace SCTelemetry.Telemetry.History
             summary.Spent = state.Spent;
             summary.Earned = state.Earned;
             summary.Awards = state.AwardsEarned;
+            summary.Investments = state.Investments.Where(x => !x.Failed).Select(x => (x.TimeUtc, -x.Amount)).ToList();
             summary.MissionsAccepted = accepted.Count;
             summary.Deaths = state.Deaths;
             summary.Vehicles = vehicles;

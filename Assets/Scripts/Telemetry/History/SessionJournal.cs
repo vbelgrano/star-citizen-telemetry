@@ -30,14 +30,18 @@ namespace SCTelemetry.Telemetry.History
                     (s.MissionsFailed > 0 ? $", {s.MissionsFailed} falladas" : ""));
             if (s.Earned > 0 || s.Spent > 0) Add($"Comercio: ingresado {N(s.Earned)} aUEC, gastado {N(s.Spent)} aUEC");
             if (s.Awards > 0) Add($"Premios de misión: {N(s.Awards)} aUEC");
-            if (s.EnteredUniverse && (s.Earned > 0 || s.Awards > 0 || s.Spent > 0))
-                Add($"Balance: {(s.Net >= 0 ? "+" : "-")}{N(Math.Abs(s.Net))} aUEC");
+            if (s.Invested > 0) Add($"Naves y equipo comprados: {N(s.Invested)} aUEC");
+            if (s.EnteredUniverse && (s.Earned > 0 || s.Awards > 0 || s.Spent > s.Invested))
+                Add($"Balance registrado en el log: {Signed(s.Net)} aUEC");
+            if (s.HasRealBalance)
+                Add($"Saldo real: {Signed(s.RealChange)} aUEC en {Duration(TimeSpan.FromHours(s.RealHours))}");
             if (s.Deaths > 0) Add($"Muertes: {s.Deaths}");
             if (s.OwnVehiclesLost > 0) Add($"Naves propias perdidas: {s.OwnVehiclesLost}");
             return string.Join("\n", lines);
         }
 
         private static string N(double v) => v.ToString("N0", Es);
+        private static string Signed(double v) => (v >= 0 ? "+" : "-") + N(Math.Abs(v));
 
         private static string Duration(TimeSpan d) =>
             d.TotalHours >= 1 ? $"{(int)d.TotalHours} h {d.Minutes} min" : $"{d.Minutes} min";
