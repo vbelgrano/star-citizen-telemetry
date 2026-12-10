@@ -57,7 +57,7 @@ namespace SCTelemetry.UI.Dashboard
 
         private void StartCapture(ControlDef def)
         {
-            if (_capture == null) return;
+            if (_capture == null || KeyBindings.IsChat(def.Action)) return;
             _capturing = def;
             _capMods.Clear();
             _captureText.text = string.Format(Loc.T("Pulsa la tecla para «{0}» (Esc cancela)."), Loc.T(def.Label));

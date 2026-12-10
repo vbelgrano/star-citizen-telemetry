@@ -80,11 +80,14 @@ namespace SCTelemetry.Tests
             var b = new KeyBindings();
             foreach (var c in ControlPanel.All())
             {
+                if (KeyBindings.IsChat(c.Action)) continue; // emotes: van por el chat, sin tecla
                 var bind = b.Find(c.Action);
                 Assert.IsNotNull(bind, c.Action);
                 foreach (var k in bind.Keys)
                     Assert.IsTrue(KeyNames.IsMouse(k) || KeyNames.TryScan(k, out _, out _), $"{c.Action}: {k}");
             }
+            Assert.AreEqual(4, ControlPanel.Pages.Count);
+            Assert.IsTrue(ControlPanel.OnFoot.Any(c => c.Action == "chat:/wave"));
             Assert.IsTrue(KeyNames.TryScan("ralt", out ushort s, out bool ext));
             Assert.AreEqual(0x38, s);
             Assert.IsTrue(ext);

@@ -101,11 +101,95 @@ namespace SCTelemetry.Telemetry.Controls
             new ControlDef("sh_reset", "Igualar", "v_shield_reset_level", "Shield", "ESCUDOS"),
         };
 
+        public static readonly IReadOnlyList<ControlDef> Combat = new[]
+        {
+            new ControlDef("gimbal", "Gimbal / fijo", "v_weapon_gimbals_state_toggle", "Weapon", "ARMAS"),
+            new ControlDef("aimtype", "Tipo de puntería", "v_weapon_aim_type_cycle", "Weapon", "ARMAS"),
+            new ControlDef("missilemode", "Modo misiles", "v_toggle_missile_mode", "Weapon", "ARMAS"),
+            new ControlDef("moremissiles", "Más misiles", "v_weapon_increase_max_missiles", "Weapon", "ARMAS"),
+            new ControlDef("resetmissiles", "Misiles a 1", "v_weapon_reset_max_missiles", "Weapon", "ARMAS"),
+
+            new ControlDef("decoy", "Señuelos", "v_weapon_countermeasure_decoy_launch", "Countermeasure", "DEFENSA"),
+            new ControlDef("noise", "Ruido", "v_weapon_countermeasure_noise_launch", "Countermeasure", "DEFENSA"),
+            new ControlDef("ping", "Ping radar", "v_invoke_ping", "Sensor", "DEFENSA"),
+
+            new ControlDef("tgt_attacker", "Atacante", "v_target_cycle_attacker_fwd", "Crime", "OBJETIVOS"),
+            new ControlDef("tgt_hostile", "Hostil", "v_target_cycle_hostile_fwd", "Warning", "OBJETIVOS"),
+            new ControlDef("tgt_friendly", "Aliado", "v_target_cycle_friendly_fwd", "Person", "OBJETIVOS"),
+            new ControlDef("tgt_all", "Todos", "v_target_cycle_all_fwd", "Sensor", "OBJETIVOS"),
+            new ControlDef("tgt_sub", "Subcomponente", "v_target_cycle_subitem_fwd", "Settings", "OBJETIVOS"),
+            new ControlDef("tgt_unpin", "Quitar marcas", "v_target_remove_all_pins", "Link", "OBJETIVOS"),
+
+            new ControlDef("t_gyro", "Giroscopio", "turret_gyromode", "Gravity", "TORRETA"),
+            new ControlDef("t_recenter", "Centrar", "turret_recenter", "Altitude", "TORRETA"),
+            new ControlDef("t_mouse", "Modo ratón", "turret_toggle_mouse_mode", "Settings", "TORRETA"),
+            new ControlDef("t_position", "Cambiar posición", "turret_change_position", "Location", "TORRETA"),
+            new ControlDef("t_exit", "Salir de torreta", "turret_remote_exit", "Person", "TORRETA"),
+        };
+
+        public static readonly IReadOnlyList<ControlDef> OnFoot = new[]
+        {
+            new ControlDef("helmet", "Casco", "toggleEquipHelmet", "Oxygen", "EQUIPO"),
+            new ControlDef("flashlight", "Linterna", "toggle_flashlight", "Lights", "EQUIPO"),
+            new ControlDef("lower", "Bajar arma", "toggle_lowered", "Weapon", "EQUIPO"),
+            new ControlDef("holster", "Enfundar", "holster", "Weapon", "EQUIPO"),
+            new ControlDef("visor", "Limpiar visor", "visor_wipe", "Sensor", "EQUIPO"),
+            new ControlDef("mobi", "mobiGlas", "mobiglas", "Tablet", "EQUIPO"),
+            new ControlDef("third", "Tercera persona", "thirdperson", "Person", "EQUIPO"),
+
+            new ControlDef("e_wave", "Saludar", "chat:/wave", "Person", "EMOTES"),
+            new ControlDef("e_salute", "Saludo militar", "chat:/salute", "Person", "EMOTES"),
+            new ControlDef("e_point", "Señalar", "chat:/point", "Location", "EMOTES"),
+            new ControlDef("e_come", "Ven", "chat:/come", "Person", "EMOTES"),
+            new ControlDef("e_wait", "Espera", "chat:/wait", "Clock", "EMOTES"),
+            new ControlDef("e_yes", "Sí", "chat:/yes", "Person", "EMOTES"),
+            new ControlDef("e_no", "No", "chat:/no", "Person", "EMOTES"),
+            new ControlDef("e_clap", "Aplaudir", "chat:/clap", "Person", "EMOTES"),
+            new ControlDef("e_cheer", "Celebrar", "chat:/cheer", "Person", "EMOTES"),
+            new ControlDef("e_laugh", "Reír", "chat:/laugh", "Person", "EMOTES"),
+            new ControlDef("e_sit", "Sentarse", "chat:/sit", "Person", "EMOTES"),
+            new ControlDef("e_dance", "Bailar", "chat:/dance", "Person", "EMOTES"),
+        };
+
+        public static readonly IReadOnlyList<ControlDef> Tools = new[]
+        {
+            new ControlDef("industrial2", "Minería / Salvamento", "v_cycle_industrial_mode", "Settings", "MINERÍA Y SALVAMENTO"),
+            new ControlDef("cons1", "Consumible 1", "v_mining_use_consumable1", "Boost", "MINERÍA Y SALVAMENTO"),
+            new ControlDef("cons2", "Consumible 2", "v_mining_use_consumable2", "Boost", "MINERÍA Y SALVAMENTO"),
+            new ControlDef("cons3", "Consumible 3", "v_mining_use_consumable3", "Boost", "MINERÍA Y SALVAMENTO"),
+            new ControlDef("sgimbal", "Gimbal de salvamento", "v_salvage_toggle_gimbal_mode", "Link", "MINERÍA Y SALVAMENTO"),
+            new ControlDef("sgimbal0", "Centrar cabezales", "v_salvage_reset_gimbal", "Altitude", "MINERÍA Y SALVAMENTO"),
+            new ControlDef("refuel", "Modo repostaje", "v_toggle_refuel_mode", "Fuel", "MINERÍA Y SALVAMENTO"),
+
+            new ControlDef("starmap", "Mapa estelar", "v_starmap", "Map", "PANTALLAS"),
+            new ControlDef("mobi2", "mobiGlas", "mobiglas", "Tablet", "PANTALLAS"),
+            new ControlDef("objectives", "Objetivos", "objectives", "Mission", "PANTALLAS"),
+            new ControlDef("contacts", "Contactos", "toggle_contact", "Person", "PANTALLAS"),
+            new ControlDef("cinema", "Cámara de cine", "cam_toggle_cinematic", "Map", "PANTALLAS"),
+
+            new ControlDef("accept", "Aceptar aviso", "ui_notification_accept", "Mission", "COMUNICACIÓN"),
+            new ControlDef("decline", "Rechazar aviso", "ui_notification_decline", "Warning", "COMUNICACIÓN"),
+            new ControlDef("chat2", "Chat", "toggle_chat", "Server", "COMUNICACIÓN"),
+            new ControlDef("trackir", "Recentrar TrackIR", "headtrack_recenter_device", "Altitude", "COMUNICACIÓN"),
+        };
+
+        /// <summary>Páginas del panel (la barra fija y la columna de sistemas/escudos quedan fuera).</summary>
+        public static readonly IReadOnlyList<(string id, string title, IReadOnlyList<ControlDef> controls)> Pages = new[]
+        {
+            ("vuelo", "VUELO", Flight),
+            ("combate", "COMBATE", Combat),
+            ("apie", "A PIE", OnFoot),
+            ("herramientas", "HERRAMIENTAS", Tools),
+        };
+
         public static IEnumerable<ControlDef> All()
         {
             foreach (var c in Bar) yield return c;
             foreach (var c in Flight) yield return c;
             foreach (var c in Shields) yield return c;
+            foreach (var c in Combat) yield return c;
+            foreach (var c in OnFoot) yield return c;
+            foreach (var c in Tools) yield return c;
         }
 
         /// <summary>Estado del botón según el último snapshot (sin nave: no se sabe).</summary>

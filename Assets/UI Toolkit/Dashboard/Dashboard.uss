@@ -575,20 +575,30 @@
 .mn-right { width: 360px; flex-shrink: 0; margin: 0 3px; }
 .mn-right > .card { margin: 0 0 6px 0; flex-basis: 0; }
 #mn-systems { flex-grow: 1; }
-#mn-timers { flex-grow: 0; flex-basis: auto; height: 220px; margin-bottom: 0; }
+#mn-timers { flex-grow: 0; flex-basis: auto; height: 180px; margin-bottom: 0; }
 #mn-systems .ctl-sub { margin-right: 0; }
 #mn-systems .ctl-grid { max-width: none; justify-content: center; }
 /* Sistemas en la columna estrecha: botones compactos, los cinco en una fila */
 #mn-systems .ctl { width: 60px; height: 64px; margin: 0 4px 4px 0; padding: 3px 2px; }
 #mn-systems .ctl-label { font-size: 8px; letter-spacing: 0; }
 #mn-systems .ctl-sub-shields { align-items: center; }
-.ctl-tools .setting-toggle { margin: 0 12px 0 0; }
+.ctl-tools .setting-toggle { margin: 0 8px 0 0; font-size: 10px; }
 #page-mandos .card { background-color: var(--crt); border-color: var(--amber-dim); }
 #page-mandos .card-title { color: var(--amber); letter-spacing: 3px; }
-.mn-status { margin-bottom: 4px; color: var(--amber); -unity-font-style: bold; }
-.ctl-tools { flex-direction: row; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
-.ctl-tools .btn { margin-right: 8px; }
-.ctl-remap-help { flex-shrink: 1; flex-grow: 1; color: var(--amber); }
+/* Cabecera: subpáginas + última pulsación (pequeña) + herramientas */
+.ctl-header { flex-direction: row; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.ctl-page-btn {
+    margin: 0 4px 0 0; padding: 4px 10px; font-size: 10px; letter-spacing: 2px; -unity-font-style: bold;
+    color: rgba(255, 176, 46, 0.7); background-color: rgb(14, 13, 10);
+    border-width: 1px; border-radius: 2px; border-color: rgba(255, 176, 46, 0.3);
+}
+.ctl-page-btn:hover { border-color: var(--amber); color: var(--amber); }
+.ctl-page-active { background-color: var(--amber); color: rgb(12, 10, 6); border-color: var(--amber); }
+.ctl-page-active:hover { color: rgb(12, 10, 6); }
+.mn-status { flex-grow: 1; flex-shrink: 1; min-width: 40px; margin: 0 8px; font-size: 9px; color: var(--amber-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; -unity-text-align: middle-right; }
+.ctl-tools { flex-direction: row; align-items: center; }
+.ctl-tools .btn { margin-right: 0; }
+.ctl-remap-help { color: var(--amber); margin-bottom: 4px; }
 .btn-active { background-color: var(--amber); color: rgb(10, 10, 10); border-color: var(--amber); }
 .ctl-capture { padding: 8px; margin-bottom: 6px; border-width: 2px; border-color: var(--amber); background-color: rgba(255, 176, 46, 0.12); }
 .ctl-capture-text { color: var(--amber); font-size: 13px; -unity-font-style: bold; margin-bottom: 6px; white-space: normal; }
@@ -608,7 +618,7 @@
 }
 .ctl:hover { border-color: var(--amber); background-color: rgb(28, 22, 12); }
 .ctl:active { background-color: rgb(48, 36, 14); }
-.ctl-label { font-size: 9px; -unity-font-style: bold; color: rgb(230, 200, 150); margin-top: 3px; -unity-text-align: middle-center; white-space: normal; letter-spacing: 0; flex-shrink: 0; }
+.ctl-label { font-size: 9px; -unity-font-style: bold; color: rgb(230, 200, 150); margin-top: 3px; -unity-text-align: middle-center; white-space: normal; letter-spacing: 0; flex-shrink: 0; align-self: stretch; }
 .ctl-key { font-size: 8px; color: var(--amber-dim); margin-top: 1px; -unity-text-align: middle-center; }
 .ctl-fill { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background-color: var(--crit); }
 /* Estado real según la telemetría */
@@ -643,8 +653,10 @@
 .timer-presets { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; }
 .timer-presets .btn { margin: 0 4px 4px 0; }
 .timer-form { flex-direction: row; align-items: center; margin-bottom: 2px; }
-.timer-input { flex-grow: 1; flex-basis: 0; min-width: 60px; margin: 0 4px 0 0; font-size: 12px; }
-.timer-input-short { flex-grow: 0.6; }
+.timer-input { flex-grow: 1; flex-basis: 0; min-width: 50px; margin: 0 4px 0 0; font-size: 11px; }
+.timer-preset { margin: 0 4px 0 0; padding: 3px 6px; }
+.timer-note { font-size: 9px; margin: 2px 0 0 0; }
+.timer-input-short { flex-grow: 0.7; }
 .timer-input .unity-base-text-field__input {
     background-color: rgb(10, 9, 6); border-width: 1px; border-color: var(--amber-dim); border-radius: 0;
     color: var(--amber); padding: 4px 6px; -unity-font-style: bold; --unity-cursor-color: rgb(255, 176, 46);
@@ -653,12 +665,12 @@
 .timer-input:focus .unity-base-text-field__input { border-color: var(--amber); background-color: rgb(24, 18, 8); }
 .timer-input .unity-text-element--placeholder, .timer-input .unity-base-text-field__input--placeholder { color: rgba(255, 176, 46, 0.4); }
 .timer-list { flex-direction: column; }
-.timer-row { padding: 4px 6px; margin: 0 6px 5px 0; border-width: 1px; border-left-width: 3px; border-color: var(--amber-dim); background-color: rgba(255, 176, 46, 0.04); }
+.timer-row { flex-direction: row; align-items: center; padding: 3px 4px 3px 6px; margin: 0 6px 4px 0; border-width: 1px; border-left-width: 3px; border-color: var(--amber-dim); background-color: rgba(255, 176, 46, 0.04); }
 .timer-top { flex-direction: row; align-items: center; }
-.timer-name { flex-grow: 1; font-size: 11px; color: rgb(230, 200, 150); -unity-font-style: bold; overflow: hidden; letter-spacing: 1px; }
-.timer-left { font-size: 16px; color: var(--amber); -unity-font-style: bold; margin: 0 6px; }
+.timer-name { width: 90px; flex-shrink: 0; font-size: 10px; white-space: nowrap; text-overflow: ellipsis; color: rgb(230, 200, 150); -unity-font-style: bold; overflow: hidden; letter-spacing: 1px; }
+.timer-left { width: 60px; font-size: 12px; color: var(--amber); -unity-font-style: bold; margin: 0 4px; -unity-text-align: middle-right; }
 .timer-del { padding: 1px 6px; }
-.timer-track { height: 4px; margin-top: 4px; background-color: rgba(255, 176, 46, 0.12); overflow: hidden; }
+.timer-track { flex-grow: 1; height: 4px; margin: 0 4px; background-color: rgba(255, 176, 46, 0.12); overflow: hidden; }
 .timer-bar { height: 4px; width: 0; background-color: var(--amber); }
 .timer-end { font-size: 9px; color: var(--amber-dim); margin-top: 2px; }
 .timer-done { border-color: var(--ok); background-color: rgba(72, 210, 140, 0.12); }
