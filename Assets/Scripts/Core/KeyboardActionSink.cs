@@ -149,15 +149,19 @@ namespace SCTelemetry.Core
             if (focus == false) return Log(new GameActionResult(GameActionStatus.Failed, "El juego no está en primer plano."), log);
             if (switched) Thread.Sleep(FocusSettleMs);
             _sendFailures = 0;
+            // El juego lee el teclado por código de tecla e ignora los caracteres Unicode inyectados: cada letra se
+            // envía como la tecla física que la produce con la distribución de teclado del juego ("/" es Mayús+7 en
+            // español, otra tecla en inglés)
+            IntPtr fg = GetForegroundWindow();
+            IntPtr layout = GetKeyboardLayout(fg != IntPtr.Zero ? GetWindowThreadProcessId(fg, out _) : 0);
             Tap("enter");
-            Thread.Sleep(180); // que se abra la caja del chat
+            Thread.Sleep(400); // que se abra la caja del chat y tome el foco
             foreach (char ch in text)
             {
-                SendChar(ch, true);
-                SendChar(ch, false);
-                Thread.Sleep(12);
+                TypeChar(ch, layout);
+                Thread.Sleep(35);
             }
-            Thread.Sleep(60);
+            Thread.Sleep(150);
             Tap("enter");
             if (_sendFailures > 0)
                 return Log(new GameActionResult(GameActionStatus.Failed, "Windows ha bloqueado la tecla (¿el juego se ejecuta como administrador?)."), log);
@@ -169,6 +173,32 @@ namespace SCTelemetry.Core
             Send(key, down: true);
             Thread.Sleep(60);
             Send(key, down: false);
+        }
+
+        private static void TypeChar(char ch, IntPtr layout)
+        {
+            short vk = VkKeyScanEx(ch, layout);
+            if (vk == -1) { SendChar(ch, true); SendChar(ch, false); return; } // no está en el teclado: Unicode
+            int mods = (vk >> 8) & 0xFF;            // 1 Mayús, 2 Ctrl, 4 Alt
+            uint scan = MapVirtualKeyEx((uint)(vk & 0xFF), 0, layout);
+            if (scan == 0) { SendChar(ch, true); SendChar(ch, false); return; }
+            if ((mods & 2) != 0) SendScan(0x1D, true, false);
+            if ((mods & 4) != 0) SendScan(0x38, true, false);
+            if ((mods & 1) != 0) SendScan(0x2A, true, false);
+            SendScan((ushort)scan, true, false);
+            Thread.Sleep(25);
+            SendScan((ushort)scan, false, false);
+            if ((mods & 1) != 0) SendScan(0x2A, false, false);
+            if ((mods & 4) != 0) SendScan(0x38, false, false);
+            if ((mods & 2) != 0) SendScan(0x1D, false, false);
+        }
+
+        private static void SendScan(ushort scan, bool down, bool extended)
+        {
+            var input = new INPUT { type = 1 };
+            input.u.ki.wScan = scan;
+            input.u.ki.dwFlags = 0x0008u | (extended ? 0x0001u : 0u) | (down ? 0u : 0x0002u); // SCANCODE | KEYUP
+            if (SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>()) == 0) _sendFailures++;
         }
 
         private static void SendChar(char ch, bool down)
@@ -295,6 +325,9 @@ namespace SCTelemetry.Core
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern short VkKeyScanEx(char ch, IntPtr layout);
+        [DllImport("user32.dll")] private static extern uint MapVirtualKeyEx(uint code, uint mapType, IntPtr layout);
+        [DllImport("user32.dll")] private static extern IntPtr GetKeyboardLayout(uint threadId);
         [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
         [DllImport("user32.dll")] private static extern bool BringWindowToTop(IntPtr hWnd);
         [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
