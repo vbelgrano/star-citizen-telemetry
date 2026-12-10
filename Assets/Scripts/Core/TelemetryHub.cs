@@ -227,7 +227,10 @@ namespace SCTelemetry.Core
         public IGameActionSink Actions => role == TelemetryRole.Remote ? (IGameActionSink)RelayClient?.Actions : Keyboard;
         private GrpcGameActionClient _actions; // gRPC (5.0): pendiente de que CIG active las acciones
         private KeyboardActionSink _keyboard;
-        public KeyboardActionSink Keyboard => _keyboard ??= new KeyboardActionSink(() => ActionMapsPath);
+        public KeyboardActionSink Keyboard => _keyboard ??= new KeyboardActionSink(() => ActionMapsPath, KeyOverrides);
+        /// <summary>Teclas cambiadas desde la app (Mandos → Cambiar teclas).</summary>
+        public KeyOverrides KeyOverrides => _keyOverrides ??= new KeyOverrides(Path.Combine(Application.persistentDataPath, "keybinds.txt"));
+        private KeyOverrides _keyOverrides;
 
         /// <summary>Perfil de controles del jugador en el canal en uso (…\LIVE\user\client\0\Profiles\default\actionmaps.xml).</summary>
         public string ActionMapsPath

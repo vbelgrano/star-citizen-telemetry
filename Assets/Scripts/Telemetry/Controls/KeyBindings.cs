@@ -19,6 +19,8 @@ namespace SCTelemetry.Telemetry.Controls
         public int HoldMs { get; set; }
         /// <summary>Viene del perfil del jugador (actionmaps.xml) y no de los valores por defecto.</summary>
         public bool Custom { get; set; }
+        /// <summary>Cambiada desde la app (tiene prioridad sobre el juego).</summary>
+        public bool FromApp { get; set; }
 
         public bool Bound => Keys.Count > 0;
         public override string ToString() => Bound ? string.Join("+", Keys) : "—";
@@ -62,6 +64,11 @@ namespace SCTelemetry.Telemetry.Controls
             ["v_toggle_docking_request"] = ("ralt+n", "tap"),
             ["v_master_mode_cycle_long"] = ("b", "delayed_press"),
             ["v_toggle_quantum_mode"] = ("", "press"),
+            ["v_shield_raise_level_forward"] = ("", "press"),
+            ["v_shield_raise_level_back"] = ("", "press"),
+            ["v_shield_raise_level_left"] = ("", "press"),
+            ["v_shield_raise_level_right"] = ("", "press"),
+            ["v_shield_reset_level"] = ("", "press"),
             ["v_toggle_scan_mode"] = ("v", "press"),
             ["v_toggle_missile_mode"] = ("", "press"),
             ["v_cycle_industrial_mode"] = ("m", "press"),
@@ -105,6 +112,19 @@ namespace SCTelemetry.Telemetry.Controls
                 }
             }
             return n;
+        }
+
+        /// <summary>Aplica las teclas cambiadas en la app (conservan el modo de pulsación de la acción).</summary>
+        public void ApplyOverrides(IReadOnlyDictionary<string, string> overrides)
+        {
+            if (overrides == null) return;
+            foreach (var kv in overrides)
+            {
+                if (!Defaults.TryGetValue(kv.Key, out var d)) continue;
+                var b = Make(kv.Key, kv.Value, d.mode, true);
+                b.FromApp = true;
+                _map[kv.Key] = b;
+            }
         }
 
         public static KeyBinding Make(string action, string keys, string mode, bool custom)

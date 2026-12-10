@@ -19,13 +19,20 @@ namespace SCTelemetry.Core
     public sealed class KeyboardActionSink : IGameActionSink
     {
         private readonly Func<string> _actionMapsPath;
+        private readonly KeyOverrides _overrides;
+        private int _loadedOverrides = -1;
         private readonly SemaphoreSlim _gate = new SemaphoreSlim(1, 1);
         private KeyBindings _bindings = new KeyBindings();
         private string _loadedPath;
         private DateTime _loadedWrite;
 
         /// <param name="actionMapsPath">Ruta de actionmaps.xml del canal en uso (puede cambiar con los ajustes).</param>
-        public KeyboardActionSink(Func<string> actionMapsPath) { _actionMapsPath = actionMapsPath; }
+        /// <param name="overrides">Teclas cambiadas desde la app (prioridad sobre el juego); puede ser null.</param>
+        public KeyboardActionSink(Func<string> actionMapsPath, KeyOverrides overrides = null)
+        {
+            _actionMapsPath = actionMapsPath;
+            _overrides = overrides;
+        }
 
         public static bool PlatformSupported =>
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
@@ -45,13 +52,16 @@ namespace SCTelemetry.Core
                 try
                 {
                     var write = path != null && File.Exists(path) ? File.GetLastWriteTimeUtc(path) : default;
-                    if (path != _loadedPath || write != _loadedWrite)
+                    int ov = _overrides?.Version ?? 0;
+                    if (path != _loadedPath || write != _loadedWrite || ov != _loadedOverrides)
                     {
                         var b = new KeyBindings();
                         if (write != default) b.ApplyActionMaps(File.ReadAllText(path));
+                        b.ApplyOverrides(_overrides?.Map);
                         _bindings = b;
                         _loadedPath = path;
                         _loadedWrite = write;
+                        _loadedOverrides = ov;
                     }
                 }
                 catch (Exception) { /* perfil ilegible: quedan los valores por defecto */ }
@@ -120,15 +130,22 @@ namespace SCTelemetry.Core
         /// <summary>null = el juego no está abierto; false = no se ha podido poner en primer plano.</summary>
         private static bool? FocusGame()
         {
-            IntPtr game = IntPtr.Zero;
+            // Process.MainWindowHandle devuelve 0 en el Mono de Unity: se busca la ventana por su clase ("CryENGINE";
+            // el título lleva un espacio al final, "Star Citizen ") y se comprueba que sea del proceso del juego
+            var pids = new HashSet<uint>();
             foreach (var p in Process.GetProcessesByName("StarCitizen"))
             {
-                try { if (p.MainWindowHandle != IntPtr.Zero) game = p.MainWindowHandle; }
-                catch (Exception) { }
+                try { pids.Add((uint)p.Id); } catch (Exception) { }
                 finally { p.Dispose(); }
-                if (game != IntPtr.Zero) break;
             }
-            if (game == IntPtr.Zero) return null;
+            if (pids.Count == 0) return null;
+            IntPtr game = IntPtr.Zero, w = IntPtr.Zero;
+            while ((w = FindWindowEx(IntPtr.Zero, w, "CryENGINE", null)) != IntPtr.Zero)
+            {
+                GetWindowThreadProcessId(w, out uint pid);
+                if (pids.Contains(pid)) { game = w; break; }
+            }
+            if (game == IntPtr.Zero) return false;
             if (GetForegroundWindow() != game)
             {
                 if (IsIconic(game)) ShowWindow(game, 9); // SW_RESTORE
@@ -181,6 +198,8 @@ namespace SCTelemetry.Core
         private struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public IntPtr dwExtraInfo; }
 
         [DllImport("user32.dll", SetLastError = true)] private static extern uint SendInput(uint n, INPUT[] inputs, int size);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
         [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);

@@ -7,6 +7,10 @@
   se mantienen pulsados un segundo. Desde la tablet funcionan si lo permites en el PC. Solo Windows.
 - **Cronómetros:** cuenta atrás con nombre (cuantanio, refinería...), atajos de 15 y 20 min; siguen contando con
   la app cerrada y avisan con un sonido al terminar.
+- **Mandos, segunda vuelta:** subpaneles en mosaico con aspecto de consola ámbar; panel de escudos con la nave
+  vista desde arriba (toca un lado para reforzarlo, el centro para igualar); desacoplado se marca en rojo;
+  «Cambiar teclas» para elegir desde la app qué tecla envía cada botón; arreglado «Star Citizen no está abierto»
+  con el juego abierto.
 - **Balance del historial más fiel:** las compras de naves y equipo de nave van aparte y ya no cuentan como pérdida; el
   dato calculado con el log pasa a llamarse "Balance en el log".
 - **Saldo real:** el historial guarda el saldo que da la API del juego en las sesiones jugadas con la app abierta

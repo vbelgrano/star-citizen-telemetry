@@ -324,6 +324,12 @@ namespace SCTelemetry.Telemetry.Localization
             ["Star Citizen no está abierto."] = "Star Citizen is not running.", ["El juego no está en primer plano."] = "The game is not in the foreground.",
             ["Las acciones remotas están desactivadas en el PC."] = "Tablet controls are disabled on the PC.",
             ["El PC no tiene conexión de acciones con el juego."] = "The PC cannot send actions to the game.",
+            ["Cuántico / NAV"] = "Quantum / NAV", ["Delante"] = "Front", ["Detrás"] = "Back",
+            ["Izquierda"] = "Left", ["Derecha"] = "Right", ["Igualar"] = "Reset",
+            ["CAMBIAR TECLAS"] = "CHANGE KEYS", ["TERMINAR"] = "DONE", ["Usar la del juego"] = "Use the game's key",
+            ["Toca un botón y pulsa la tecla que hace eso en el juego. Solo cambia lo que envía la app, no los controles del juego."] =
+                "Tap a button and press the key that does that in the game. It only changes what the app sends, not the game's controls.",
+            ["Pulsa la tecla para «{0}» (Esc cancela)."] = "Press the key for “{0}” (Esc cancels).",
             ["Cuantanio"] = "Quantanium", ["Cuantanio (margen)"] = "Quantanium (margin)",
             ["Nombre (p. ej. Refinería)"] = "Name (e.g. Refinery)", ["Iniciar"] = "Start", ["Listo"] = "Ready", ["¡LISTO!"] = "READY!",
             ["Termina"] = "Ends", ["Sin cronómetros."] = "No timers.", ["Cronómetro"] = "Timer",
