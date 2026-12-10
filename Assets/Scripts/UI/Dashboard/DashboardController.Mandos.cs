@@ -54,20 +54,33 @@ namespace SCTelemetry.UI.Dashboard
             _holding = null;
             var panel = Ui.Scroll(host);
 
-            _mnStatus = Ui.Label(panel, "list-sub mn-status");
+            // Cabecera: subpáginas, la última pulsación (en pequeño) y las herramientas
+            var header = Ui.Box(panel, "ctl-header");
+            _pageButtons.Clear();
+            foreach (var (id, title, _) in ControlPanel.Pages)
+            {
+                string pid = id;
+                var b = new Button(() => ShowControlPage(pid)) { text = Loc.T(title) };
+                b.AddToClassList("ctl-page-btn");
+                header.Add(b);
+                _pageButtons[id] = b;
+            }
+            _mnStatus = Ui.Label(header, "mn-status");
             _mnStatus.enableRichText = false;
-            Ui.Set(_mnStatus, IsTablet
+            _mnStatus.text = "";
+            _mnStatus.tooltip = Loc.T(IsTablet
                 ? "Los botones se pulsan en el PC, en la ventana del juego."
                 : "Al pulsar un botón, el juego pasa a primer plano y recibe tu tecla asignada.");
             if (!IsTablet)
             {
-                var tools = Ui.Box(panel, "ctl-tools");
-                Toggle(tools, "Permitir que las tablets pulsen estos botones", () => _hub.Settings.tabletControl, v => _hub.SetTabletControl(v));
+                var tools = Ui.Box(header, "ctl-tools");
+                Toggle(tools, "Tablets", () => _hub.Settings.tabletControl, v => _hub.SetTabletControl(v));
+                tools[tools.childCount - 1].tooltip = Loc.T("Permitir que las tablets pulsen estos botones");
                 _remapButton = new Button(ToggleRemap) { text = Loc.T("CAMBIAR TECLAS") };
                 _remapButton.AddToClassList("btn");
                 _remapButton.AddToClassList("btn-small");
                 tools.Add(_remapButton);
-                _remapHelp = Ui.Label(tools, "list-sub ctl-remap-help",
+                _remapHelp = Ui.Label(panel, "list-sub ctl-remap-help",
                     "Toca un botón y pulsa la tecla que hace eso en el juego. Solo cambia lo que envía la app, no los controles del juego.");
                 Ui.Show(_remapHelp, false);
                 BuildCapture(panel);
@@ -80,22 +93,30 @@ namespace SCTelemetry.UI.Dashboard
             var sysHost = _root.Q("mn-systems");
             var sys = sysHost != null ? (VisualElement)Ui.Scroll(sysHost) : panel;
 
-            var subs = Ui.Box(panel, "ctl-subs");
-            foreach (var group in ControlPanel.Flight.GroupBy(d => d.Group))
+            _pageBoxes.Clear();
+            foreach (var (pageId, _, defs) in ControlPanel.Pages)
             {
-                var sub = Ui.Box(group.Key == "SISTEMAS" ? sys : subs, "ctl-sub");
-                Ui.Label(sub, "ctl-sub-title", group.Key);
-                var grid = Ui.Box(sub, "ctl-grid");
-                if (group.Key == "PELIGRO")
+                var subs = Ui.Box(panel, "ctl-subs");
+                _pageBoxes[pageId] = subs;
+                foreach (var group in defs.GroupBy(d => d.Group))
                 {
-                    sub.AddToClassList("ctl-danger-zone");
+                    var sub = Ui.Box(group.Key == "SISTEMAS" ? sys : subs, "ctl-sub");
+                    Ui.Label(sub, "ctl-sub-title", group.Key);
+                    var grid = Ui.Box(sub, "ctl-grid");
+                    if (group.Key == "PELIGRO")
+                    {
+                        sub.AddToClassList("ctl-danger-zone");
+                        foreach (var d in group) AddControl(grid, d);
+                        Ui.Label(sub, "list-sub", "Mantén pulsado un segundo para confirmar.");
+                        continue;
+                    }
                     foreach (var d in group) AddControl(grid, d);
-                    Ui.Label(sub, "list-sub", "Mantén pulsado un segundo para confirmar.");
-                    continue;
+                    if (group.Key == "SISTEMAS") { sub.AddToClassList("ctl-sub-systems"); BuildShields(sys); }
+                    if (group.Key == "EMOTES")
+                        Ui.Label(sub, "list-sub", "Se escriben en el chat del juego (/wave...): no hace falta asignarles tecla.");
                 }
-                foreach (var d in group) AddControl(grid, d);
-                if (group.Key == "SISTEMAS") { sub.AddToClassList("ctl-sub-systems"); BuildShields(sys); }
             }
+            ShowControlPage(_controlPage);
 
             BuildTimers();
             if (_hub != null)
@@ -104,6 +125,18 @@ namespace SCTelemetry.UI.Dashboard
                 _hub.TimerFinished += OnTimerFinished;
             }
             _bindingsStamp = null;
+        }
+
+        private string _controlPage = "vuelo";
+        private readonly Dictionary<string, Button> _pageButtons = new Dictionary<string, Button>();
+        private readonly Dictionary<string, VisualElement> _pageBoxes = new Dictionary<string, VisualElement>();
+
+        private void ShowControlPage(string id)
+        {
+            if (!_pageBoxes.ContainsKey(id)) id = "vuelo";
+            _controlPage = id;
+            foreach (var kv in _pageBoxes) Ui.Show(kv.Value, kv.Key == id);
+            foreach (var kv in _pageButtons) kv.Value.EnableInClassList("ctl-page-active", kv.Key == id);
         }
 
         private void AddControl(VisualElement parent, ControlDef d)
@@ -257,6 +290,11 @@ namespace SCTelemetry.UI.Dashboard
                     _bindingsStamp = stamp;
                     foreach (var c in _controls)
                     {
+                        if (KeyBindings.IsChat(c.Def.Action))
+                        {
+                            c.Key.text = c.Def.Action.Substring(KeyBindings.ChatPrefix.Length);
+                            continue;
+                        }
                         var bind = kb.Find(c.Def.Action);
                         bool bound = bind?.Bound == true;
                         c.Key.text = bound ? bind.Display : Loc.T("sin tecla");
@@ -291,19 +329,19 @@ namespace SCTelemetry.UI.Dashboard
             listScroll.AddToClassList("timer-scroll");
             listScroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
 
-            var presets = Ui.Box(sc, "timer-presets");
+            // Todo en una línea: atajos (cuantanio 15 y 20 min), nombre, duración e iniciar
+            var form = Ui.Box(sc, "timer-form");
             foreach (var (name, duration) in TimerStore.Presets)
             {
-                var b = new Button(() => StartTimer(name, duration)) { text = Loc.T(name) + " · " + TimerStore.Format(duration) };
+                var b = new Button(() => StartTimer(name, duration)) { text = TimerStore.Format(duration), tooltip = Loc.T(name) };
                 b.AddToClassList("btn");
                 b.AddToClassList("btn-small");
-                presets.Add(b);
+                b.AddToClassList("timer-preset");
+                form.Add(b);
             }
-
-            var form = Ui.Box(sc, "timer-form");
             _timerName = new TextField { value = "" };
             _timerName.AddToClassList("timer-input");
-            _timerName.textEdition.placeholder = Loc.T("Nombre (p. ej. Refinería)");
+            _timerName.textEdition.placeholder = Loc.T("Nombre");
             form.Add(_timerName);
             _timerDuration = new TextField { value = "" };
             _timerDuration.AddToClassList("timer-input");
@@ -315,8 +353,9 @@ namespace SCTelemetry.UI.Dashboard
             go.AddToClassList("btn-small");
             form.Add(go);
 
-            _timerNote = Ui.Label(sc, "list-sub");
-            Ui.Set(_timerNote, "Siguen contando con la app cerrada: al volver verás si ya están listos.");
+            _timerNote = Ui.Label(sc, "list-sub timer-note");
+            _timerNote.text = "";
+            _timerNote.tooltip = Loc.T("Siguen contando con la app cerrada: al volver verás si ya están listos.");
             _timerList = Ui.Box(listScroll, "timer-list");
             RefreshTimers();
         }
@@ -338,7 +377,7 @@ namespace SCTelemetry.UI.Dashboard
         {
             if (_hub == null) return;
             _hub.Timers.Start(name, duration, DateTime.UtcNow);
-            Ui.Set(_timerNote, "Siguen contando con la app cerrada: al volver verás si ya están listos.");
+            _timerNote.text = "";
             RefreshTimers();
         }
 
@@ -362,21 +401,20 @@ namespace SCTelemetry.UI.Dashboard
                 if (timers.Count == 0) Ui.Label(_timerList, "list-sub", "Sin cronómetros.");
                 foreach (var t in timers)
                 {
+                    // Una línea por cronómetro: nombre, barra, tiempo y quitar; la hora de fin, al pasar por encima
                     var row = Ui.Box(_timerList, "timer-row");
-                    var top = Ui.Box(row, "timer-top");
-                    var name = Ui.Label(top, "timer-name");
+                    row.tooltip = Loc.T("Termina") + " " + t.EndUtc.ToLocalTime().ToString("ddd dd/MM HH:mm", Loc.Culture);
+                    var name = Ui.Label(row, "timer-name");
                     name.text = t.Name; // nombre del jugador: sin traducir
-                    var left = Ui.Label(top, "timer-left");
+                    var track = Ui.Box(row, "timer-track");
+                    var bar = Ui.Box(track, "timer-bar");
+                    var left = Ui.Label(row, "timer-left");
                     string id = t.Id;
                     var del = new Button(() => { _hub.Timers.Remove(id); RefreshTimers(); }) { text = "✕" };
                     del.AddToClassList("btn");
                     del.AddToClassList("btn-small");
                     del.AddToClassList("timer-del");
-                    top.Add(del);
-                    var track = Ui.Box(row, "timer-track");
-                    var bar = Ui.Box(track, "timer-bar");
-                    var end = Ui.Label(row, "timer-end");
-                    end.text = Loc.T("Termina") + " " + t.EndUtc.ToLocalTime().ToString("ddd dd/MM HH:mm", Loc.Culture);
+                    row.Add(del);
                     _timerRows[t.Id] = (left, bar, row);
                 }
             }

@@ -75,7 +75,62 @@ namespace SCTelemetry.Telemetry.Controls
             ["v_eject"] = ("ralt+y", "press"),
             ["v_self_destruct"] = ("backspace", "delayed_press_medium"),
             ["v_jettison_volatile_cargo"] = ("lalt+j", "press"),
+
+            // Combate
+            ["v_weapon_gimbals_state_toggle"] = ("g", "tap"),
+            ["v_weapon_aim_type_cycle"] = ("ralt+g", "tap"),
+            ["v_weapon_countermeasure_decoy_launch"] = ("h", "press"),
+            ["v_weapon_countermeasure_noise_launch"] = ("j", "press"),
+            ["v_weapon_increase_max_missiles"] = ("g", "tap"),
+            ["v_weapon_reset_max_missiles"] = ("lalt+g", "tap"),
+            ["v_target_cycle_attacker_fwd"] = ("4", "tap"),
+            ["v_target_cycle_hostile_fwd"] = ("5", "tap"),
+            ["v_target_cycle_friendly_fwd"] = ("6", "tap"),
+            ["v_target_cycle_all_fwd"] = ("7", "tap"),
+            ["v_target_cycle_subitem_fwd"] = ("r", "tap"),
+            ["v_target_remove_all_pins"] = ("0", "tap"),
+            ["v_invoke_ping"] = ("tab", "hold"),
+            ["turret_gyromode"] = ("e", "press"),
+            ["turret_recenter"] = ("c", "hold_no_retrigger"),
+            ["turret_toggle_mouse_mode"] = ("q", "smart_toggle"),
+            ["turret_change_position"] = ("s", "press"),
+            ["turret_remote_exit"] = ("y", "press"),
+
+            // A pie
+            ["toggleEquipHelmet"] = ("ralt+h", "tap"),
+            ["toggle_flashlight"] = ("t", "press"),
+            ["toggle_lowered"] = ("lalt+r", "tap"),
+            ["holster"] = ("r", "delayed_press_medium"),
+            ["visor_wipe"] = ("lalt+x", "press"),
+            ["mobiglas"] = ("f1", "press"),
+            ["thirdperson"] = ("f4", "tap"),
+            ["emote_cs_yes"] = ("np_4", "press"),
+            ["emote_cs_no"] = ("np_6", "press"),
+            ["emote_cs_forward"] = ("np_5", "press"),
+            ["emote_cs_stop"] = ("np_2", "press"),
+
+            // Herramientas
+            ["v_mining_use_consumable1"] = ("lalt+1", "press"),
+            ["v_mining_use_consumable2"] = ("lalt+2", "press"),
+            ["v_mining_use_consumable3"] = ("lalt+3", "press"),
+            ["v_salvage_toggle_gimbal_mode"] = ("g", "press"),
+            ["v_salvage_reset_gimbal"] = ("lalt+g", "press"),
+            ["v_toggle_refuel_mode"] = ("m", "press"),
+            ["v_starmap"] = ("f2", "press"),
+            ["objectives"] = ("o", "press"),
+            ["toggle_contact"] = ("f11", "press"),
+            ["ui_notification_accept"] = ("lbracket", "press"),
+            ["ui_notification_decline"] = ("rbracket", "tap"),
+            ["headtrack_recenter_device"] = ("np_5", "press"),
+            ["cam_toggle_cinematic"] = ("backspace", "tap"),
         };
+
+        /// <summary>
+        /// Acciones que no son una tecla sino un comando de chat ("chat:/wave"): Intro, el texto, Intro. Así los emotes
+        /// funcionan aunque el jugador no les haya puesto tecla.
+        /// </summary>
+        public const string ChatPrefix = "chat:";
+        public static bool IsChat(string action) => action != null && action.StartsWith(ChatPrefix, StringComparison.Ordinal);
 
         private readonly Dictionary<string, KeyBinding> _map = new Dictionary<string, KeyBinding>(StringComparer.Ordinal);
 

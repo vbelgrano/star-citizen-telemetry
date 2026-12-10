@@ -82,6 +82,13 @@ namespace SCTelemetry.Core
         public async Task<GameActionResult> TriggerAsync(string actionName, uint? holdMs = null, CancellationToken ct = default)
         {
             if (!PlatformSupported) return new GameActionResult(GameActionStatus.NotSupported, "Solo en Windows.");
+            if (KeyBindings.IsChat(actionName))
+            {
+                string text = actionName.Substring(KeyBindings.ChatPrefix.Length);
+                await _gate.WaitAsync(ct).ConfigureAwait(false);
+                try { return await Task.Run(() => TypeChat(text), ct).ConfigureAwait(false); }
+                finally { _gate.Release(); }
+            }
             var bind = Bindings.Find(actionName);
             if (bind == null) return new GameActionResult(GameActionStatus.UnknownAction, actionName);
             if (!bind.Bound) return new GameActionResult(GameActionStatus.Filtered, "Sin tecla asignada en el juego.");
@@ -131,6 +138,45 @@ namespace SCTelemetry.Core
                 return Log(new GameActionResult(GameActionStatus.Failed,
                     "Windows ha bloqueado la tecla (¿el juego se ejecuta como administrador?)."), bind);
             return Log(new GameActionResult(GameActionStatus.Ok, bind.Display), bind, switched);
+        }
+
+        /// <summary>Comando de chat (emotes): Intro para abrir el chat, el texto y otra vez Intro.</summary>
+        private static GameActionResult TypeChat(string text)
+        {
+            var log = new KeyBinding { Action = "chat", Keys = new List<string> { text }, Style = PressStyle.Tap };
+            var focus = FocusGame(out bool switched);
+            if (focus == null) return Log(new GameActionResult(GameActionStatus.Unavailable, "Star Citizen no está abierto."), log);
+            if (focus == false) return Log(new GameActionResult(GameActionStatus.Failed, "El juego no está en primer plano."), log);
+            if (switched) Thread.Sleep(FocusSettleMs);
+            _sendFailures = 0;
+            Tap("enter");
+            Thread.Sleep(180); // que se abra la caja del chat
+            foreach (char ch in text)
+            {
+                SendChar(ch, true);
+                SendChar(ch, false);
+                Thread.Sleep(12);
+            }
+            Thread.Sleep(60);
+            Tap("enter");
+            if (_sendFailures > 0)
+                return Log(new GameActionResult(GameActionStatus.Failed, "Windows ha bloqueado la tecla (¿el juego se ejecuta como administrador?)."), log);
+            return Log(new GameActionResult(GameActionStatus.Ok, text), log, switched);
+        }
+
+        private static void Tap(string key)
+        {
+            Send(key, down: true);
+            Thread.Sleep(60);
+            Send(key, down: false);
+        }
+
+        private static void SendChar(char ch, bool down)
+        {
+            var input = new INPUT { type = 1 };
+            input.u.ki.wScan = ch;
+            input.u.ki.dwFlags = 0x0004u | (down ? 0u : 0x0002u); // UNICODE | KEYUP
+            if (SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>()) == 0) _sendFailures++;
         }
 
         /// <summary>Espera tras traer el juego al frente antes de pulsar (ms).</summary>
