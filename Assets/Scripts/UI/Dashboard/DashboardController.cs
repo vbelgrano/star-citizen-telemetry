@@ -34,6 +34,7 @@ namespace SCTelemetry.UI.Dashboard
             ("navegacion", "NAVEGACIÓN", IconKind.Map),
             ("sesion", "SESIÓN", IconKind.Chart),
             ("historial", "HISTORIAL", IconKind.Clock),
+            ("mandos", "MANDOS", IconKind.Power),
             ("ajustes", "AJUSTES", IconKind.Settings),
         };
 
@@ -130,6 +131,7 @@ namespace SCTelemetry.UI.Dashboard
             BuildAway();
             BuildSettings();
             BuildNetwork();
+            BuildControls();
 
             string saved = "vuelo";
             try { saved = PlayerPrefs.GetString(PrefTab, "vuelo"); } catch { /* sin preferencias */ }
@@ -170,6 +172,7 @@ namespace SCTelemetry.UI.Dashboard
             SaveSettingsIfDirty();
             if (_currentTab == "historial") RefreshHistoryPage();
             if (_currentTab == "sesion") RefreshCharts();
+            if (_currentTab == "mandos") RefreshControls();
         }
 
         /// <summary>
@@ -422,6 +425,7 @@ namespace SCTelemetry.UI.Dashboard
             RefreshAlerts();
 
             var vehicle = vehicleFresh ? snap.Vehicle : null;
+            _mnVehicle = vehicle;
             switch (_currentTab)
             {
                 case "vuelo": RefreshFlight(vehicle); break;

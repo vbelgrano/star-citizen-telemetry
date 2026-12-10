@@ -58,6 +58,8 @@ namespace SCTelemetry.Core
         /// <summary>PIN de las tablets. Se genera uno aleatorio de 6 cifras la primera vez.</summary>
         public string tabletPin = "";
         public bool tabletPinGenerated;
+        /// <summary>Dejar que las tablets pulsen botones del panel de mandos (teclas en el juego). Desactivado por defecto.</summary>
+        public bool tabletControl;
 
         [Header("Overlay para streamers (PC)")]
         /// <summary>Página local para OBS (solo 127.0.0.1). Desactivado por defecto.</summary>

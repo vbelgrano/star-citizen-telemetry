@@ -8,6 +8,7 @@ using SCTelemetry.Relay;
 using SCTelemetry.Simulation;
 using SCTelemetry.Telemetry;
 using SCTelemetry.Telemetry.History;
+using SCTelemetry.Telemetry.Controls;
 using SCTelemetry.Telemetry.Live;
 using SCTelemetry.Telemetry.Localization;
 using SCTelemetry.Telemetry.Parsing;
@@ -219,8 +220,41 @@ namespace SCTelemetry.Core
         }
 
         /// <summary>Canal de escritura (acciones del juego, 5.0+). En Remote, se reenvía al PC.</summary>
-        public IGameActionSink Actions => role == TelemetryRole.Remote ? (IGameActionSink)RelayClient?.Actions : _actions;
-        private GrpcGameActionClient _actions;
+        /// <summary>
+        /// Acciones del juego. En el PC se pulsan las teclas asignadas (la 4.10 no acepta acciones por gRPC); en la
+        /// tablet se piden al PC.
+        /// </summary>
+        public IGameActionSink Actions => role == TelemetryRole.Remote ? (IGameActionSink)RelayClient?.Actions : Keyboard;
+        private GrpcGameActionClient _actions; // gRPC (5.0): pendiente de que CIG active las acciones
+        private KeyboardActionSink _keyboard;
+        public KeyboardActionSink Keyboard => _keyboard ??= new KeyboardActionSink(() => ActionMapsPath);
+
+        /// <summary>Perfil de controles del jugador en el canal en uso (…\LIVE\user\client\0\Profiles\default\actionmaps.xml).</summary>
+        public string ActionMapsPath
+        {
+            get
+            {
+                string log = ResolvedGameLog;
+                if (string.IsNullOrEmpty(log)) return null;
+                string dir = Path.GetDirectoryName(log);
+                return string.IsNullOrEmpty(dir) ? null : Path.Combine(dir, "user", "client", "0", "Profiles", "default", "actionmaps.xml");
+            }
+        }
+
+        /// <summary>Cronómetros del panel de mandos (se guardan en disco).</summary>
+        public TimerStore Timers => _timers ??= new TimerStore(Path.Combine(Application.persistentDataPath, "timers.txt"));
+        private TimerStore _timers;
+        /// <summary>Un cronómetro ha terminado (hilo principal).</summary>
+        public event Action<GameTimer> TimerFinished;
+        private float _nextTimerCheck;
+
+        /// <summary>Permitir que las tablets pulsen los botones del panel de mandos.</summary>
+        public void SetTabletControl(bool allowed)
+        {
+            Settings.tabletControl = allowed;
+            if (RelayServer != null) RelayServer.Options.AllowActions = allowRemoteActions || allowed;
+            SaveSettings();
+        }
 
         /// <summary>Host: servidor que reenvía a las tablets.</summary>
         public RelayServer RelayServer { get; private set; }
@@ -418,16 +452,17 @@ namespace SCTelemetry.Core
                 {
                     Port = relayPort,
                     Pin = TabletPin,
-                    AllowActions = allowRemoteActions,
+                    AllowActions = allowRemoteActions || Settings.tabletControl,
                     ServerName = Environment.MachineName,
                 });
                 RelayServer.Error += ex => _errors.Enqueue("Relay: " + ex.Message);
                 RelayServer.HistoryProvider = () => History?.Sessions;
+                RelayServer.ActionSink = Keyboard;
                 RelayServer.ClientsChanged += n => _errors.Enqueue($"Relay: {n} tablet(s) conectada(s)");
                 RelayServer.Start();
                 Debug.Log($"[Telemetry] Servidor para tablets en el puerto {RelayServer.BoundPort}" +
                           (string.IsNullOrEmpty(TabletPin) ? " (sin PIN)" : " (con PIN)") +
-                          (allowRemoteActions ? ", acciones remotas PERMITIDAS" : ""));
+                          (allowRemoteActions || Settings.tabletControl ? ", mandos desde la tablet PERMITIDOS" : ""));
             }
             catch (Exception ex)
             {
@@ -605,7 +640,6 @@ namespace SCTelemetry.Core
             {
                 source.RawFrameReceived += RelayServer.PublishLiveFrame;
                 source.StateChanged += RelayServer.PublishLiveState;
-                RelayServer.ActionSink = _actions;
             }
 
             LivePipeline = new LiveTelemetryPipeline(source);
@@ -617,7 +651,6 @@ namespace SCTelemetry.Core
         {
             _actions?.Dispose();
             _actions = null;
-            if (RelayServer != null) RelayServer.ActionSink = null;
             if (LivePipeline == null) return;
             LivePipeline.Stop();
             LivePipeline.Dispose();
@@ -765,6 +798,18 @@ namespace SCTelemetry.Core
                 Wallet.Record(start, balance, snap.LastFrameUtc);
         }
 
+        private void CheckTimers()
+        {
+            if (Time.unscaledTime < _nextTimerCheck) return;
+            _nextTimerCheck = Time.unscaledTime + 1f;
+            foreach (var t in Timers.CollectFinished(DateTime.UtcNow))
+            {
+                var audio = TelemetryAudioAlerts.Instance;
+                if (audio != null && !audio.Muted) audio.Preview(AlertSound.Success);
+                TimerFinished?.Invoke(t);
+            }
+        }
+
         // ═══════════════════════ Bucle principal ═══════════════════════
 
         private void Update()
@@ -772,6 +817,7 @@ namespace SCTelemetry.Core
             while (_errors.TryDequeue(out var err))
                 Debug.Log("[Telemetry] " + err);
             PublishOverlay();
+            CheckTimers();
 
             if (_fetchRemoteHistory)
             {
