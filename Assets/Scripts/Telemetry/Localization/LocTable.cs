@@ -301,7 +301,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["RESUMEN"] = "SUMMARY", ["RENTABILIDAD (por hora en el universo)"] = "PROFITABILITY (per hour in the universe)", ["CUADERNO DE A BORDO"] = "LOGBOOK",
             ["Naves más usadas (horas · aUEC/h):"] = "Most used ships (hours · aUEC/h):",
             // Mandos
-            ["MANDOS"] = "CONTROLS", ["CRONÓMETROS"] = "TIMERS", ["SISTEMAS"] = "SYSTEMS", ["MODOS"] = "MODES",
+            ["MANDOS"] = "CONTROLS", ["CRONÓMETROS"] = "TIMERS", ["SISTEMAS Y ESCUDOS"] = "SYSTEMS AND SHIELDS", ["SISTEMAS"] = "SYSTEMS", ["MODOS"] = "MODES",
             ["PUERTAS Y HANGAR"] = "DOORS AND HANGAR", ["PELIGRO"] = "DANGER",
             ["Preparar vuelo"] = "Flight ready", ["Energía"] = "Power", ["Salir del asiento"] = "Exit seat",
             ["Soltar objetivo"] = "Unlock target", ["Cámara"] = "Camera", ["Chat"] = "Chat",

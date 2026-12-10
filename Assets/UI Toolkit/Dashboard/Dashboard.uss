@@ -571,12 +571,15 @@
 /* ── MANDOS: consola de cabina estilo terminal retro (ámbar fósforo sobre negro) ── */
 #page-mandos { --amber: rgb(255, 176, 46); --amber-dim: rgba(255, 176, 46, 0.35); --amber-faint: rgba(255, 176, 46, 0.08); --crt: rgb(6, 8, 7); }
 #page-mandos .mn-main { flex-grow: 1; }
-/* Cronómetros: franja baja de altura fija */
-#page-mandos .mn-bottom { flex-grow: 0; flex-basis: auto; height: 150px; }
-#page-mandos .mn-bottom .card { padding-top: 4px; padding-bottom: 4px; }
-.ctl-top { flex-direction: row; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px; }
-.ctl-top > .ctl-bar { flex-grow: 1; margin: 0 8px 8px 0; }
-.ctl-top > .ctl-sub-systems { margin: 0 0 8px 0; }
+/* Dos columnas: mandos a la izquierda; sistemas + escudos y cronómetros a la derecha */
+.mn-right { width: 360px; flex-shrink: 0; margin: 0 3px; }
+.mn-right > .card { margin: 0 0 6px 0; flex-basis: 0; }
+#mn-systems { flex-grow: 1.4; }
+#mn-timers { flex-grow: 1; margin-bottom: 0; }
+#mn-systems .ctl-sub { margin-right: 0; }
+#mn-systems .ctl-grid { max-width: none; }
+#mn-systems .ctl-sub-shields { align-items: center; }
+.ctl-tools .setting-toggle { margin: 0 12px 0 0; }
 #page-mandos .card { background-color: var(--crt); border-color: var(--amber-dim); }
 #page-mandos .card-title { color: var(--amber); letter-spacing: 3px; }
 .mn-status { margin-bottom: 4px; color: var(--amber); -unity-font-style: bold; }
@@ -589,7 +592,7 @@
 .ctl-capture-row { flex-direction: row; }
 .ctl-capture-row .btn { margin-right: 6px; }
 
-.ctl-bar { flex-direction: row; flex-wrap: wrap; align-content: flex-start; padding: 8px 4px 2px 8px; border-width: 1px; border-color: var(--amber-dim); background-color: var(--amber-faint); }
+.ctl-bar { flex-direction: row; flex-wrap: wrap; align-content: flex-start; padding: 8px 4px 2px 8px; margin-bottom: 8px; border-width: 1px; border-color: var(--amber-dim); background-color: var(--amber-faint); }
 .ctl-subs { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
 .ctl-sub { margin: 0 8px 8px 0; padding: 4px 4px 2px 8px; border-width: 1px; border-left-width: 3px; border-color: var(--amber-dim); background-color: rgba(255, 176, 46, 0.03); }
 .ctl-sub-title { font-size: 10px; color: var(--amber); letter-spacing: 3px; -unity-font-style: bold; margin: 0 0 5px 0; }
@@ -627,9 +630,13 @@
 .shield-keys { white-space: normal; max-width: 190px; margin-bottom: 4px; }
 
 /* ── Cronómetros ── */
-.timer-layout { flex-direction: row; flex-grow: 1; min-height: 0; }
-.timer-controls { width: 290px; flex-shrink: 0; margin-right: 10px; }
-.timer-scroll { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.timer-layout { flex-direction: column; flex-grow: 1; min-height: 0; }
+.timer-controls { flex-shrink: 0; }
+.timer-scroll { flex-grow: 1; flex-basis: 0; min-height: 40px; margin-top: 4px; }
+.timer-scroll .unity-scroller--vertical { width: 5px; min-width: 5px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.timer-scroll .unity-scroller__low-button, .timer-scroll .unity-scroller__high-button { display: none; }
+.timer-scroll .unity-base-slider__tracker { border-width: 0; background-color: rgba(255, 176, 46, 0.1); }
+.timer-scroll .unity-base-slider__dragger { border-width: 0; border-radius: 2px; background-color: rgba(255, 176, 46, 0.5); width: 5px; margin-left: 0; }
 .timer-presets { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; }
 .timer-presets .btn { margin: 0 4px 4px 0; }
 .timer-form { flex-direction: row; align-items: center; margin-bottom: 2px; }
@@ -642,8 +649,8 @@
 .timer-input .unity-base-text-field__input > TextElement { color: var(--amber); }
 .timer-input:focus .unity-base-text-field__input { border-color: var(--amber); background-color: rgb(24, 18, 8); }
 .timer-input .unity-text-element--placeholder, .timer-input .unity-base-text-field__input--placeholder { color: rgba(255, 176, 46, 0.4); }
-.timer-list { flex-direction: row; flex-wrap: wrap; }
-.timer-row { width: 210px; padding: 4px 6px; margin: 0 6px 6px 0; border-width: 1px; border-left-width: 3px; border-color: var(--amber-dim); background-color: rgba(255, 176, 46, 0.04); }
+.timer-list { flex-direction: column; }
+.timer-row { padding: 4px 6px; margin: 0 6px 5px 0; border-width: 1px; border-left-width: 3px; border-color: var(--amber-dim); background-color: rgba(255, 176, 46, 0.04); }
 .timer-top { flex-direction: row; align-items: center; }
 .timer-name { flex-grow: 1; font-size: 11px; color: rgb(230, 200, 150); -unity-font-style: bold; overflow: hidden; letter-spacing: 1px; }
 .timer-left { font-size: 16px; color: var(--amber); -unity-font-style: bold; margin: 0 6px; }
