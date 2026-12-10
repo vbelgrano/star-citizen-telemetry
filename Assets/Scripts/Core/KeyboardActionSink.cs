@@ -149,22 +149,11 @@ namespace SCTelemetry.Core
         private static bool? FocusGame(out bool switched)
         {
             switched = false;
-            // Process.MainWindowHandle devuelve 0 en el Mono de Unity: se busca la ventana por su clase ("CryENGINE";
-            // el título lleva un espacio al final, "Star Citizen ") y se comprueba que sea del proceso del juego
-            var pids = new HashSet<uint>();
-            foreach (var p in Process.GetProcessesByName("StarCitizen"))
-            {
-                try { pids.Add((uint)p.Id); } catch (Exception) { }
-                finally { p.Dispose(); }
-            }
-            if (pids.Count == 0) return null;
-            IntPtr game = IntPtr.Zero, w = IntPtr.Zero;
-            while ((w = FindWindowEx(IntPtr.Zero, w, "CryENGINE", null)) != IntPtr.Zero)
-            {
-                GetWindowThreadProcessId(w, out uint pid);
-                if (pids.Contains(pid)) { game = w; break; }
-            }
-            if (game == IntPtr.Zero) return false;
+            // En el Mono de Unity, Process.GetProcessesByName("StarCitizen") no encuentra el juego y MainWindowHandle
+            // da 0 (visto en 6000.3): se busca la ventana por su clase ("CryENGINE"; el título es "Star Citizen ", con
+            // espacio) y se comprueba que el ejecutable de su proceso sea StarCitizen.exe
+            IntPtr game = FindGameWindow();
+            if (game == IntPtr.Zero) return null;
             if (GetForegroundWindow() == game) return true;
             switched = true;
             if (IsIconic(game)) ShowWindow(game, 9); // SW_RESTORE
@@ -186,6 +175,32 @@ namespace SCTelemetry.Core
             }
             for (int i = 0; i < 25 && GetForegroundWindow() != game; i++) Thread.Sleep(20);
             return GetForegroundWindow() == game;
+        }
+
+        private static IntPtr FindGameWindow()
+        {
+            IntPtr w = IntPtr.Zero;
+            while ((w = FindWindowEx(IntPtr.Zero, w, "CryENGINE", null)) != IntPtr.Zero)
+            {
+                GetWindowThreadProcessId(w, out uint pid);
+                string exe = ProcessImage(pid);
+                // Si no se puede leer el ejecutable, basta con la clase de ventana del motor del juego
+                if (exe == null || exe.EndsWith("StarCitizen.exe", StringComparison.OrdinalIgnoreCase)) return w;
+            }
+            return IntPtr.Zero;
+        }
+
+        private static string ProcessImage(uint pid)
+        {
+            IntPtr h = OpenProcess(0x1000, false, pid); // PROCESS_QUERY_LIMITED_INFORMATION
+            if (h == IntPtr.Zero) return null;
+            try
+            {
+                var sb = new System.Text.StringBuilder(1024);
+                int size = sb.Capacity;
+                return QueryFullProcessImageName(h, 0, sb, ref size) ? sb.ToString(0, size) : null;
+            }
+            finally { CloseHandle(h); }
         }
 
         private static void Send(string key, bool down)
@@ -237,6 +252,10 @@ namespace SCTelemetry.Core
         [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
         [DllImport("user32.dll")] private static extern bool BringWindowToTop(IntPtr hWnd);
         [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+        [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        private static extern bool QueryFullProcessImageName(IntPtr h, int flags, System.Text.StringBuilder name, ref int size);
         [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
         [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);
         [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int cmd);

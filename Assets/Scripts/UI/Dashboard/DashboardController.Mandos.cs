@@ -59,11 +59,9 @@ namespace SCTelemetry.UI.Dashboard
                 ? "Los botones se pulsan en el PC, en la ventana del juego."
                 : "Al pulsar un botón, el juego pasa a primer plano y recibe tu tecla asignada.");
             if (!IsTablet)
-                Toggle(panel, "Permitir que las tablets pulsen estos botones", () => _hub.Settings.tabletControl, v => _hub.SetTabletControl(v));
-
-            if (!IsTablet)
             {
                 var tools = Ui.Box(panel, "ctl-tools");
+                Toggle(tools, "Permitir que las tablets pulsen estos botones", () => _hub.Settings.tabletControl, v => _hub.SetTabletControl(v));
                 _remapButton = new Button(ToggleRemap) { text = Loc.T("CAMBIAR TECLAS") };
                 _remapButton.AddToClassList("btn");
                 _remapButton.AddToClassList("btn-small");
@@ -74,15 +72,17 @@ namespace SCTelemetry.UI.Dashboard
                 BuildCapture(panel);
             }
 
-            // Arriba: barra fija a la izquierda y SISTEMAS a la derecha; debajo, el resto en mosaico
-            var top = Ui.Box(panel, "ctl-top");
-            var bar = Ui.Box(top, "ctl-bar");
+            var bar = Ui.Box(panel, "ctl-bar");
             foreach (var d in ControlPanel.Bar) AddControl(bar, d);
+
+            // Columna derecha: sistemas y escudos
+            var sysHost = _root.Q("mn-systems");
+            var sys = sysHost != null ? (VisualElement)Ui.Scroll(sysHost) : panel;
 
             var subs = Ui.Box(panel, "ctl-subs");
             foreach (var group in ControlPanel.Flight.GroupBy(d => d.Group))
             {
-                var sub = Ui.Box(group.Key == "SISTEMAS" ? top : subs, "ctl-sub");
+                var sub = Ui.Box(group.Key == "SISTEMAS" ? sys : subs, "ctl-sub");
                 Ui.Label(sub, "ctl-sub-title", group.Key);
                 var grid = Ui.Box(sub, "ctl-grid");
                 if (group.Key == "PELIGRO")
@@ -93,7 +93,7 @@ namespace SCTelemetry.UI.Dashboard
                     continue;
                 }
                 foreach (var d in group) AddControl(grid, d);
-                if (group.Key == "SISTEMAS") { sub.AddToClassList("ctl-sub-systems"); BuildShields(subs); }
+                if (group.Key == "SISTEMAS") { sub.AddToClassList("ctl-sub-systems"); BuildShields(sys); }
             }
 
             BuildTimers();
@@ -277,11 +277,12 @@ namespace SCTelemetry.UI.Dashboard
             if (host == null) return;
             _timerRows.Clear();
             _timersVersion = -1;
-            // Izquierda: atajos y formulario; derecha: los cronómetros en fichas, con desplazamiento
+            // Arriba atajos y formulario; debajo la lista, que se desplaza (rueda, arrastre o barra fina)
             var layout = Ui.Box(host, "timer-layout");
             var sc = Ui.Box(layout, "timer-controls");
             var listScroll = Ui.Scroll(layout);
             listScroll.AddToClassList("timer-scroll");
+            listScroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
 
             var presets = Ui.Box(sc, "timer-presets");
             foreach (var (name, duration) in TimerStore.Presets)

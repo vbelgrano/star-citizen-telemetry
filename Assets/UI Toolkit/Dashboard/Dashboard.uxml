@@ -146,11 +146,13 @@
             <!-- AJUSTES: preferencias del usuario (se guardan en settings.json) -->
             <!-- MANDOS: botones que pulsan las teclas del juego y cronómetros -->
             <ui:VisualElement name="page-mandos" class="page">
-                <ui:VisualElement class="row mn-main">
+                <!-- Izquierda: mandos; derecha: sistemas y escudos arriba, cronómetros abajo -->
+                <ui:VisualElement class="row row-last mn-main">
                     <ui:VisualElement name="mn-panel" class="card card-wide"><ui:Label text="MANDOS" class="card-title" /></ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement class="row row-last mn-bottom">
-                    <ui:VisualElement name="mn-timers" class="card"><ui:Label text="CRONÓMETROS" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement class="mn-right">
+                        <ui:VisualElement name="mn-systems" class="card"><ui:Label text="SISTEMAS Y ESCUDOS" class="card-title" /></ui:VisualElement>
+                        <ui:VisualElement name="mn-timers" class="card"><ui:Label text="CRONÓMETROS" class="card-title" /></ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 
