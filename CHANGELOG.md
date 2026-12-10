@@ -11,6 +11,9 @@
   vista desde arriba (toca un lado para reforzarlo, el centro para igualar); desacoplado se marca en rojo;
   «Cambiar teclas» para elegir desde la app qué tecla envía cada botón; arreglado «Star Citizen no está abierto»
   con el juego abierto.
+- **Mandos, tercera vuelta:** el juego tiene un momento para recuperar el teclado tras pasar al frente antes de
+  recibir la tecla; Sistemas arriba a la derecha y cronómetros en una franja baja desplazable. Las pestañas de
+  arriba se desplazan en horizontal si no caben.
 - **Balance del historial más fiel:** las compras de naves y equipo de nave van aparte y ya no cuentan como pérdida; el
   dato calculado con el log pasa a llamarse "Balance en el log".
 - **Saldo real:** el historial guarda el saldo que da la API del juego en las sesiones jugadas con la app abierta

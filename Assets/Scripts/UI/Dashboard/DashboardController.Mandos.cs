@@ -74,14 +74,15 @@ namespace SCTelemetry.UI.Dashboard
                 BuildCapture(panel);
             }
 
-            var bar = Ui.Box(panel, "ctl-bar");
+            // Arriba: barra fija a la izquierda y SISTEMAS a la derecha; debajo, el resto en mosaico
+            var top = Ui.Box(panel, "ctl-top");
+            var bar = Ui.Box(top, "ctl-bar");
             foreach (var d in ControlPanel.Bar) AddControl(bar, d);
 
-            // Subpaneles en mosaico: se recolocan solos según el ancho
             var subs = Ui.Box(panel, "ctl-subs");
             foreach (var group in ControlPanel.Flight.GroupBy(d => d.Group))
             {
-                var sub = Ui.Box(subs, "ctl-sub");
+                var sub = Ui.Box(group.Key == "SISTEMAS" ? top : subs, "ctl-sub");
                 Ui.Label(sub, "ctl-sub-title", group.Key);
                 var grid = Ui.Box(sub, "ctl-grid");
                 if (group.Key == "PELIGRO")
@@ -92,7 +93,7 @@ namespace SCTelemetry.UI.Dashboard
                     continue;
                 }
                 foreach (var d in group) AddControl(grid, d);
-                if (group.Key == "SISTEMAS") BuildShields(subs);
+                if (group.Key == "SISTEMAS") { sub.AddToClassList("ctl-sub-systems"); BuildShields(subs); }
             }
 
             BuildTimers();
@@ -274,9 +275,13 @@ namespace SCTelemetry.UI.Dashboard
         {
             var host = _root.Q("mn-timers");
             if (host == null) return;
-            var sc = Ui.Scroll(host);
             _timerRows.Clear();
             _timersVersion = -1;
+            // Izquierda: atajos y formulario; derecha: los cronómetros en fichas, con desplazamiento
+            var layout = Ui.Box(host, "timer-layout");
+            var sc = Ui.Box(layout, "timer-controls");
+            var listScroll = Ui.Scroll(layout);
+            listScroll.AddToClassList("timer-scroll");
 
             var presets = Ui.Box(sc, "timer-presets");
             foreach (var (name, duration) in TimerStore.Presets)
@@ -304,7 +309,7 @@ namespace SCTelemetry.UI.Dashboard
 
             _timerNote = Ui.Label(sc, "list-sub");
             Ui.Set(_timerNote, "Siguen contando con la app cerrada: al volver verás si ya están listos.");
-            _timerList = Ui.Box(sc, "timer-list");
+            _timerList = Ui.Box(listScroll, "timer-list");
             RefreshTimers();
         }
 

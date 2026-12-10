@@ -321,7 +321,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["No enviado"] = "Not sent", ["sin tecla"] = "no key",
             ["Asígnale una tecla en Opciones → Controles del juego."] = "Assign it a key in the game's Options → Controls.",
             ["Sin tecla asignada en el juego."] = "No key assigned in the game.", ["Solo en Windows."] = "Windows only.",
-            ["Star Citizen no está abierto."] = "Star Citizen is not running.", ["El juego no está en primer plano."] = "The game is not in the foreground.",
+            ["Star Citizen no está abierto."] = "Star Citizen is not running.", ["El juego no está en primer plano."] = "The game is not in the foreground.", ["Windows ha bloqueado la tecla (¿el juego se ejecuta como administrador?)."] = "Windows blocked the key (is the game running as administrator?).",
             ["Las acciones remotas están desactivadas en el PC."] = "Tablet controls are disabled on the PC.",
             ["El PC no tiene conexión de acciones con el juego."] = "The PC cannot send actions to the game.",
             ["Cuántico / NAV"] = "Quantum / NAV", ["Delante"] = "Front", ["Detrás"] = "Back",

@@ -99,10 +99,13 @@ namespace SCTelemetry.Core
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
         private static GameActionResult Press(KeyBinding bind, uint? holdMs)
         {
-            var focus = FocusGame();
-            if (focus == null) return new GameActionResult(GameActionStatus.Unavailable, "Star Citizen no está abierto.");
+            var focus = FocusGame(out bool switched);
+            if (focus == null) return Log(new GameActionResult(GameActionStatus.Unavailable, "Star Citizen no está abierto."), bind);
             // Si Windows no deja traerlo al frente, la tecla iría a otra ventana: mejor no pulsar nada
-            if (focus == false) return new GameActionResult(GameActionStatus.Failed, "El juego no está en primer plano.");
+            if (focus == false) return Log(new GameActionResult(GameActionStatus.Failed, "El juego no está en primer plano."), bind);
+            // Al recibir el foco, el juego tarda un poco en volver a leer el teclado: una tecla inmediata se pierde
+            if (switched) Thread.Sleep(FocusSettleMs);
+            _sendFailures = 0;
             int hold = holdMs.HasValue ? (int)holdMs.Value : bind.HoldMs;
             int times = bind.Style == PressStyle.DoubleTap ? 2 : 1;
             var mods = bind.Keys.Where(KeyNames.IsModifier).ToList();
@@ -124,12 +127,28 @@ namespace SCTelemetry.Core
                 if (mods.Count > 0) Thread.Sleep(20);
                 foreach (var m in Enumerable.Reverse(mods)) Send(m, down: false);
             }
-            return new GameActionResult(GameActionStatus.Ok, bind.Display);
+            if (_sendFailures > 0)
+                return Log(new GameActionResult(GameActionStatus.Failed,
+                    "Windows ha bloqueado la tecla (¿el juego se ejecuta como administrador?)."), bind);
+            return Log(new GameActionResult(GameActionStatus.Ok, bind.Display), bind, switched);
+        }
+
+        /// <summary>Espera tras traer el juego al frente antes de pulsar (ms).</summary>
+        public static int FocusSettleMs = 350;
+        [ThreadStatic] private static int _sendFailures;
+
+        // Queda en el registro (Editor.log / Player.log) para poder diagnosticar envíos que el juego no recibe
+        private static GameActionResult Log(GameActionResult r, KeyBinding bind, bool switched = false)
+        {
+            UnityEngine.Debug.Log($"[Mandos] {bind.Action} → {bind} ({bind.Style}, {bind.HoldMs} ms): {r.Status}" +
+                                  (string.IsNullOrEmpty(r.Message) ? "" : " · " + r.Message) + (switched ? " · foco cambiado" : ""));
+            return r;
         }
 
         /// <summary>null = el juego no está abierto; false = no se ha podido poner en primer plano.</summary>
-        private static bool? FocusGame()
+        private static bool? FocusGame(out bool switched)
         {
+            switched = false;
             // Process.MainWindowHandle devuelve 0 en el Mono de Unity: se busca la ventana por su clase ("CryENGINE";
             // el título lleva un espacio al final, "Star Citizen ") y se comprueba que sea del proceso del juego
             var pids = new HashSet<uint>();
@@ -146,12 +165,26 @@ namespace SCTelemetry.Core
                 if (pids.Contains(pid)) { game = w; break; }
             }
             if (game == IntPtr.Zero) return false;
-            if (GetForegroundWindow() != game)
+            if (GetForegroundWindow() == game) return true;
+            switched = true;
+            if (IsIconic(game)) ShowWindow(game, 9); // SW_RESTORE
+
+            // Windows solo deja cambiar el primer plano al proceso que lo tiene; este hilo no es el de la ventana de
+            // la app, así que se engancha a la cola de entrada del hilo en primer plano mientras se cambia
+            IntPtr fg = GetForegroundWindow();
+            uint fgThread = fg != IntPtr.Zero ? GetWindowThreadProcessId(fg, out _) : 0;
+            uint me = GetCurrentThreadId();
+            bool attached = fgThread != 0 && fgThread != me && AttachThreadInput(me, fgThread, true);
+            try
             {
-                if (IsIconic(game)) ShowWindow(game, 9); // SW_RESTORE
+                BringWindowToTop(game);
                 SetForegroundWindow(game);
-                Thread.Sleep(80); // que el juego reciba el foco antes de la tecla
             }
+            finally
+            {
+                if (attached) AttachThreadInput(me, fgThread, false);
+            }
+            for (int i = 0; i < 25 && GetForegroundWindow() != game; i++) Thread.Sleep(20);
             return GetForegroundWindow() == game;
         }
 
@@ -178,7 +211,7 @@ namespace SCTelemetry.Core
                 input.u.ki.wScan = scan;
                 input.u.ki.dwFlags = 0x0008u | (down ? 0u : 0x0002u) | (ext ? 0x0001u : 0u); // SCANCODE | KEYUP | EXTENDED
             }
-            SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>());
+            if (SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>()) == 0) _sendFailures++;
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -201,6 +234,9 @@ namespace SCTelemetry.Core
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
+        [DllImport("user32.dll")] private static extern bool BringWindowToTop(IntPtr hWnd);
+        [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
         [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
         [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);
         [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int cmd);
