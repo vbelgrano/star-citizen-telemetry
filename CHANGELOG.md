@@ -20,6 +20,8 @@
 - **Mandos, subpáginas:** VUELO, COMBATE (armas, defensa, objetivos, torreta), A PIE (equipo y emotes, que se
   envían por el chat del juego y no necesitan tecla) y HERRAMIENTAS (minería, salvamento, pantallas, avisos,
   TrackIR). Cronómetros en una línea y la última pulsación en pequeño.
+- **Emotes por chat arreglados:** el comando se teclea con las teclas reales de tu distribución de teclado (el juego
+  ignoraba el texto inyectado y el chat se quedaba vacío). Arreglada también la compilación para Android.
 - **Balance del historial más fiel:** las compras de naves y equipo de nave van aparte y ya no cuentan como pérdida; el
   dato calculado con el log pasa a llamarse "Balance en el log".
 - **Saldo real:** el historial guarda el saldo que da la API del juego en las sesiones jugadas con la app abierta
