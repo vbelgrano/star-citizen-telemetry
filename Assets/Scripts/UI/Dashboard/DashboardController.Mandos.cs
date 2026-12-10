@@ -5,6 +5,7 @@ using SCTelemetry.Core;
 using SCTelemetry.Telemetry.Controls;
 using SCTelemetry.Telemetry.Live;
 using SCTelemetry.Telemetry.Localization;
+using SCTelemetry.Telemetry.State;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -189,6 +190,7 @@ namespace SCTelemetry.UI.Dashboard
             try
             {
                 var r = await sink.TriggerAsync(def.Action);
+                TelemetryAudioAlerts.Instance?.PlayClick(r.Success);
                 if (_mnStatus == null) return;
                 if (r.Success) _mnStatus.text = Loc.T(def.Label) + (string.IsNullOrEmpty(r.Message) ? "" : " · " + r.Message);
                 else _mnStatus.text = Loc.T("No enviado") + ": " + Loc.T(string.IsNullOrEmpty(r.Message) ? r.Status.ToString() : r.Message);
@@ -238,6 +240,11 @@ namespace SCTelemetry.UI.Dashboard
             {
                 var shields = ControlPanel.StateOf("shields", vehicle);
                 _shieldView.SetPowered(shields == ControlState.None ? (bool?)null : shields == ControlState.On);
+                // Holograma de la nave en la que vas sentado; a pie, la silueta genérica
+                var st = _hub.State;
+                string cls = vehicle != null ? GameState.ParseVehicle(vehicle.Name, vehicle.ClassName).ClassName
+                    : st?.SeatRole != null ? st.CurrentVehicle?.ClassName : null;
+                _shieldView.SetShip(cls);
             }
 
             // Teclas asignadas (solo en el PC, que es quien las pulsa). Se relee si cambia el perfil del juego.
