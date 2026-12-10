@@ -144,6 +144,14 @@
             </ui:VisualElement>
 
             <!-- AJUSTES: preferencias del usuario (se guardan en settings.json) -->
+            <!-- MANDOS: botones que pulsan las teclas del juego y cronómetros -->
+            <ui:VisualElement name="page-mandos" class="page">
+                <ui:VisualElement class="row row-last">
+                    <ui:VisualElement name="mn-panel" class="card card-wide"><ui:Label text="MANDOS" class="card-title" /></ui:VisualElement>
+                    <ui:VisualElement name="mn-timers" class="card"><ui:Label text="CRONÓMETROS" class="card-title" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
             <ui:VisualElement name="page-ajustes" class="page">
                 <ui:VisualElement class="row row-top">
                     <ui:VisualElement name="aj-sound" class="card"><ui:Label text="SONIDO Y UNIDADES" class="card-title" /></ui:VisualElement>

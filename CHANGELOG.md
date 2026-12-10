@@ -1,6 +1,12 @@
 # Cambios
 
 ## Sin publicar (0.2.1)
+- **Pestaña Mandos (primera entrega):** botones que pulsan tus teclas del juego (las por defecto más las que hayas
+  cambiado en Opciones → Controles), con el estado real de cada sistema: energía, motores, escudos, armas, luces,
+  tren, VTOL, desacoplado, G-safe, puertas... Barra fija y página Vuelo; los peligrosos (eyectar, autodestrucción)
+  se mantienen pulsados un segundo. Desde la tablet funcionan si lo permites en el PC. Solo Windows.
+- **Cronómetros:** cuenta atrás con nombre (cuantanio, refinería...), atajos de 15 y 20 min; siguen contando con
+  la app cerrada y avisan con un sonido al terminar.
 - **Balance del historial más fiel:** las compras de naves y equipo de nave van aparte y ya no cuentan como pérdida; el
   dato calculado con el log pasa a llamarse "Balance en el log".
 - **Saldo real:** el historial guarda el saldo que da la API del juego en las sesiones jugadas con la app abierta

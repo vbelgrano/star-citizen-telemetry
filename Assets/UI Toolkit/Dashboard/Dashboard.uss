@@ -558,3 +558,50 @@
     background-color: rgba(64, 196, 255, 0.10); border-width: 1px; border-color: var(--accent); border-radius: 6px;
 }
 .away-text { flex-grow: 1; flex-shrink: 1; color: var(--text); font-size: 11px; white-space: normal; }
+
+/* ── MANDOS: botones que pulsan teclas del juego ── */
+#page-mandos .row-last { flex-grow: 1; }
+.mn-status { margin-bottom: 4px; }
+.ctl-bar { flex-direction: row; flex-wrap: wrap; padding: 6px 4px 2px 4px; margin-bottom: 4px; background-color: var(--panel-2); border-radius: 6px; border-width: 1px; border-color: var(--line); }
+.ctl-grid { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; }
+.ctl {
+    width: 92px; height: 74px; margin: 0 6px 6px 0; padding: 4px 3px;
+    align-items: center; justify-content: center; overflow: hidden;
+    border-radius: 7px; border-width: 1px; border-color: var(--line);
+    background-color: rgb(12, 18, 26);
+}
+.ctl:hover { border-color: var(--muted); background-color: rgb(18, 26, 36); }
+.ctl:active { background-color: rgb(28, 40, 54); }
+.ctl-label { font-size: 10px; -unity-font-style: bold; color: var(--text); margin-top: 3px; -unity-text-align: middle-center; white-space: normal; }
+.ctl-key { font-size: 8px; color: var(--muted); margin-top: 1px; -unity-text-align: middle-center; }
+.ctl-fill { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background-color: var(--crit); }
+/* Estado real según la telemetría */
+.ctl-on { border-color: var(--accent); background-color: rgba(64, 196, 255, 0.12); }
+.ctl-on .ctl-label { color: var(--accent); }
+.ctl-moving { border-color: var(--warn); background-color: rgba(255, 184, 64, 0.12); }
+.ctl-sent { border-color: var(--ok); background-color: rgba(72, 210, 140, 0.25); }
+.ctl-failed { border-color: var(--warn); }
+.ctl-unbound { opacity: 0.45; }
+/* Zona de peligro: rayado rojo y pulsación larga */
+.ctl-danger-zone { padding: 6px 4px 0 6px; border-radius: 6px; border-width: 1px; border-color: rgba(255, 82, 82, 0.5); background-color: rgba(255, 82, 82, 0.06); }
+.ctl-danger { border-color: var(--crit); background-color: rgba(120, 20, 20, 0.55); }
+.ctl-danger .ctl-label { color: rgb(255, 210, 210); }
+
+/* ── Cronómetros ── */
+.timer-presets { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; }
+.timer-presets .btn { margin: 0 4px 4px 0; }
+.timer-form { flex-direction: row; align-items: center; margin-bottom: 2px; }
+.timer-input { flex-grow: 1; flex-basis: 0; min-width: 60px; margin: 0 4px 0 0; font-size: 11px; }
+.timer-input-short { flex-grow: 0.6; }
+.timer-list { margin-top: 4px; }
+.timer-row { padding: 5px 6px; margin-bottom: 5px; border-radius: 5px; border-width: 1px; border-color: var(--line); background-color: var(--panel-2); }
+.timer-top { flex-direction: row; align-items: center; }
+.timer-name { flex-grow: 1; font-size: 11px; color: var(--text); -unity-font-style: bold; overflow: hidden; }
+.timer-left { font-size: 15px; color: var(--accent); -unity-font-style: bold; margin: 0 6px; }
+.timer-del { padding: 1px 6px; }
+.timer-track { height: 4px; margin-top: 4px; background-color: rgba(70, 84, 100, 0.35); border-radius: 2px; overflow: hidden; }
+.timer-bar { height: 4px; width: 0; background-color: var(--accent); }
+.timer-end { font-size: 9px; color: var(--muted); margin-top: 2px; }
+.timer-done { border-color: var(--ok); background-color: rgba(72, 210, 140, 0.12); }
+.timer-done .timer-left { color: var(--ok); }
+.timer-done .timer-bar { background-color: var(--ok); }
