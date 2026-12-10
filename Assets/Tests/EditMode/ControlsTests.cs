@@ -42,6 +42,30 @@ namespace SCTelemetry.Tests
         }
 
         [Test]
+        public void AppOverrides_WinOverGame_AndPersist()
+        {
+            string path = Path.Combine(Path.GetTempPath(), "SCTelemetryKeys_" + Guid.NewGuid().ToString("N") + ".txt");
+            try
+            {
+                var o = new KeyOverrides(path);
+                o.Set("v_shield_raise_level_forward", new[] { "np_8" });
+                o.Set("v_lights", new[] { "lalt", "l" });
+                o.Set("no_existe", new[] { "x" });
+
+                var b = new KeyBindings();
+                b.ApplyActionMaps(ActionMaps);
+                b.ApplyOverrides(new KeyOverrides(path).Map);
+                Assert.AreEqual("np_8", b.Find("v_shield_raise_level_forward").ToString());
+                Assert.IsTrue(b.Find("v_lights").FromApp);
+                Assert.IsNull(b.Find("no_existe"), "Solo acciones conocidas");
+
+                o.Remove("v_lights");
+                Assert.IsFalse(new KeyOverrides(path).Map.ContainsKey("v_lights"));
+            }
+            finally { try { File.Delete(path); } catch { } }
+        }
+
+        [Test]
         public void Bindings_ModifiersFirst_AndHoldModes()
         {
             var exit = KeyBindings.Make("v_emergency_exit", "u+lshift", "tap", false);

@@ -30,10 +30,13 @@ namespace SCTelemetry.Telemetry.Controls
         public bool Danger;
         /// <summary>Qué dato de la telemetría da su estado (ver <see cref="ControlPanel.StateOf"/>); null = sin estado.</summary>
         public string StateKey;
+        /// <summary>Activado es una situación de riesgo (p. ej. ir desacoplado): se pinta en rojo.</summary>
+        public bool AlertWhenOn;
 
-        public ControlDef(string id, string label, string action, string icon, string group, string stateKey = null, bool danger = false)
+        public ControlDef(string id, string label, string action, string icon, string group, string stateKey = null, bool danger = false,
+            bool alertWhenOn = false)
         {
-            Id = id; Label = label; Action = action; Icon = icon; Group = group; StateKey = stateKey; Danger = danger;
+            Id = id; Label = label; Action = action; Icon = icon; Group = group; StateKey = stateKey; Danger = danger; AlertWhenOn = alertWhenOn;
         }
     }
 
@@ -65,14 +68,14 @@ namespace SCTelemetry.Telemetry.Controls
             new ControlDef("gear", "Tren de aterrizaje", "v_toggle_landing_system", "Gear", "VUELO", "gear"),
             new ControlDef("vtol", "VTOL", "v_vtol_toggle", "Vtol", "VUELO", "vtol"),
             new ControlDef("brake", "Freno espacial", "v_space_brake", "Speed", "VUELO"),
-            new ControlDef("decoupled", "Desacoplado", "v_ifcs_vector_decoupling_toggle", "Link", "VUELO", "decoupled"),
+            new ControlDef("decoupled", "Desacoplado", "v_ifcs_vector_decoupling_toggle", "Link", "VUELO", "decoupled", alertWhenOn: true),
             new ControlDef("gsafe", "G-safe", "v_ifcs_toggle_gforce_safety", "Person", "VUELO", "gsafe"),
             new ControlDef("limiter", "Limitador", "v_ifcs_speed_limiter_toggle", "Speed", "VUELO", "limiter"),
             new ControlDef("esp", "ESP", "v_ifcs_toggle_esp", "Sensor", "VUELO", "esp"),
             new ControlDef("precision", "Precisión", "v_auto_precision_mode_toggle", "Altitude", "VUELO"),
-            new ControlDef("mastermode", "NAV / SCM", "v_master_mode_cycle_long", "Quantum", "VUELO"),
             // Modos de operador
-            new ControlDef("quantum", "Cuántico", "v_toggle_quantum_mode", "Quantum", "MODOS"),
+            // En 4.x, mantener B cambia entre SCM y NAV (cuántico)
+            new ControlDef("quantum", "Cuántico / NAV", "v_master_mode_cycle_long", "Quantum", "MODOS", "nav"),
             new ControlDef("scan", "Escáner", "v_toggle_scan_mode", "Sensor", "MODOS"),
             new ControlDef("missiles", "Misiles", "v_toggle_missile_mode", "Weapon", "MODOS"),
             new ControlDef("industrial", "Minería / Salvamento", "v_cycle_industrial_mode", "Settings", "MODOS"),
@@ -88,10 +91,21 @@ namespace SCTelemetry.Telemetry.Controls
             new ControlDef("selfdestruct", "Autodestrucción", "v_self_destruct", "Skull", "PELIGRO", danger: true),
         };
 
+        /// <summary>Reparto de escudos (teclado numérico en muchos perfiles: 8/2/4/6 y 5 para igualar).</summary>
+        public static readonly IReadOnlyList<ControlDef> Shields = new[]
+        {
+            new ControlDef("sh_front", "Delante", "v_shield_raise_level_forward", "Shield", "ESCUDOS"),
+            new ControlDef("sh_back", "Detrás", "v_shield_raise_level_back", "Shield", "ESCUDOS"),
+            new ControlDef("sh_left", "Izquierda", "v_shield_raise_level_left", "Shield", "ESCUDOS"),
+            new ControlDef("sh_right", "Derecha", "v_shield_raise_level_right", "Shield", "ESCUDOS"),
+            new ControlDef("sh_reset", "Igualar", "v_shield_reset_level", "Shield", "ESCUDOS"),
+        };
+
         public static IEnumerable<ControlDef> All()
         {
             foreach (var c in Bar) yield return c;
             foreach (var c in Flight) yield return c;
+            foreach (var c in Shields) yield return c;
         }
 
         /// <summary>Estado del botón según el último snapshot (sin nave: no se sabe).</summary>
@@ -115,6 +129,10 @@ namespace SCTelemetry.Telemetry.Controls
                 case "gsafe": return s == null ? ControlState.None : Avail(s.GSafe);
                 case "limiter": return s == null ? ControlState.None : Avail(s.SpeedLimiter);
                 case "esp": return s == null ? ControlState.None : Avail(s.Esp);
+                // Modo maestro (5.0); en 4.10 no llega y queda sin estado
+                case "nav":
+                    var mm = v?.MasterMode?.Mode ?? VehicleMasterMode.Unknown;
+                    return mm == VehicleMasterMode.Unknown ? ControlState.None : On(mm == VehicleMasterMode.Navigation);
                 case "doors":
                     return v?.Doors == null ? ControlState.None
                         : v.Doors.Open == DoorOpenState.Opened ? ControlState.On

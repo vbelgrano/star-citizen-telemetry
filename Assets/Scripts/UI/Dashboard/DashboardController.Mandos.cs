@@ -61,19 +61,38 @@ namespace SCTelemetry.UI.Dashboard
             if (!IsTablet)
                 Toggle(panel, "Permitir que las tablets pulsen estos botones", () => _hub.Settings.tabletControl, v => _hub.SetTabletControl(v));
 
+            if (!IsTablet)
+            {
+                var tools = Ui.Box(panel, "ctl-tools");
+                _remapButton = new Button(ToggleRemap) { text = Loc.T("CAMBIAR TECLAS") };
+                _remapButton.AddToClassList("btn");
+                _remapButton.AddToClassList("btn-small");
+                tools.Add(_remapButton);
+                _remapHelp = Ui.Label(tools, "list-sub ctl-remap-help",
+                    "Toca un botón y pulsa la tecla que hace eso en el juego. Solo cambia lo que envía la app, no los controles del juego.");
+                Ui.Show(_remapHelp, false);
+                BuildCapture(panel);
+            }
+
             var bar = Ui.Box(panel, "ctl-bar");
             foreach (var d in ControlPanel.Bar) AddControl(bar, d);
 
+            // Subpaneles en mosaico: se recolocan solos según el ancho
+            var subs = Ui.Box(panel, "ctl-subs");
             foreach (var group in ControlPanel.Flight.GroupBy(d => d.Group))
             {
-                Ui.Label(panel, "section-label", group.Key);
-                var grid = Ui.Box(panel, "ctl-grid");
+                var sub = Ui.Box(subs, "ctl-sub");
+                Ui.Label(sub, "ctl-sub-title", group.Key);
+                var grid = Ui.Box(sub, "ctl-grid");
                 if (group.Key == "PELIGRO")
                 {
-                    grid.AddToClassList("ctl-danger-zone");
-                    Ui.Label(panel, "list-sub", "Mantén pulsado un segundo para confirmar.");
+                    sub.AddToClassList("ctl-danger-zone");
+                    foreach (var d in group) AddControl(grid, d);
+                    Ui.Label(sub, "list-sub", "Mantén pulsado un segundo para confirmar.");
+                    continue;
                 }
                 foreach (var d in group) AddControl(grid, d);
+                if (group.Key == "SISTEMAS") BuildShields(subs);
             }
 
             BuildTimers();
@@ -91,7 +110,7 @@ namespace SCTelemetry.UI.Dashboard
             if (d.Danger) root.AddToClassList("ctl-danger");
             var fill = Ui.Box(root, "ctl-fill");
             fill.pickingMode = PickingMode.Ignore;
-            var icon = new IconElement(Enum.TryParse(d.Icon, out IconKind k) ? k : IconKind.Settings, 22) { pickingMode = PickingMode.Ignore };
+            var icon = new IconElement(Enum.TryParse(d.Icon, out IconKind k) ? k : IconKind.Settings, 22) { pickingMode = PickingMode.Ignore, Color = d.Danger ? new Color(1f, 0.55f, 0.55f) : new Color(1f, 0.69f, 0.18f) };
             root.Add(icon);
             var label = Ui.Label(root, "ctl-label", d.Label);
             label.pickingMode = PickingMode.Ignore;
@@ -102,11 +121,50 @@ namespace SCTelemetry.UI.Dashboard
 
             if (d.Danger)
             {
-                root.RegisterCallback<PointerDownEvent>(_ => { _holding = b; _holdStart = Time.unscaledTime; });
+                root.RegisterCallback<PointerDownEvent>(_ => { if (_remapMode) return; _holding = b; _holdStart = Time.unscaledTime; });
                 root.RegisterCallback<PointerUpEvent>(_ => CancelHold(b));
                 root.RegisterCallback<PointerLeaveEvent>(_ => CancelHold(b));
             }
-            else root.RegisterCallback<ClickEvent>(_ => Fire(b));
+            else root.RegisterCallback<ClickEvent>(_ => { if (_remapMode) StartCapture(d); else Fire(b); });
+            if (d.Danger) root.RegisterCallback<ClickEvent>(_ => { if (_remapMode) StartCapture(d); });
+        }
+
+        // ═══════════════════════ Escudos ═══════════════════════
+
+        private ShieldView _shieldView;
+        private Label _shieldKeys;
+
+        private void BuildShields(VisualElement subs)
+        {
+            var sub = Ui.Box(subs, "ctl-sub ctl-sub-shields");
+            Ui.Label(sub, "ctl-sub-title", "ESCUDOS");
+            _shieldView = new ShieldView();
+            sub.Add(_shieldView);
+            _shieldKeys = Ui.Label(sub, "ctl-key shield-keys");
+            _shieldView.Pressed += z =>
+            {
+                var def = z switch
+                {
+                    ShieldView.Zone.Front => ControlPanel.Shields[0],
+                    ShieldView.Zone.Back => ControlPanel.Shields[1],
+                    ShieldView.Zone.Left => ControlPanel.Shields[2],
+                    ShieldView.Zone.Right => ControlPanel.Shields[3],
+                    _ => ControlPanel.Shields[4],
+                };
+                if (_remapMode) StartCapture(def);
+                else FireAction(def, null);
+            };
+        }
+
+        private void RefreshShieldKeys(KeyBindings kb)
+        {
+            if (_shieldKeys == null) return;
+            var parts = ControlPanel.Shields.Select(d =>
+            {
+                var b = kb.Find(d.Action);
+                return Loc.T(d.Label) + " " + (b?.Bound == true ? b.Display : "—");
+            });
+            _shieldKeys.text = string.Join("  ·  ", parts);
         }
 
         private void CancelHold(ControlButton b)
@@ -116,7 +174,9 @@ namespace SCTelemetry.UI.Dashboard
             b.Fill.style.width = Length.Percent(0);
         }
 
-        private async void Fire(ControlButton b)
+        private void Fire(ControlButton b) => FireAction(b.Def, b.Root);
+
+        private async void FireAction(ControlDef def, VisualElement root)
         {
             var sink = _hub?.Actions;
             if (sink == null)
@@ -124,14 +184,14 @@ namespace SCTelemetry.UI.Dashboard
                 Ui.Set(_mnStatus, IsTablet ? "Sin conexión con el PC." : "Acciones no disponibles.");
                 return;
             }
-            b.Root.AddToClassList("ctl-sent");
+            root?.AddToClassList("ctl-sent");
             try
             {
-                var r = await sink.TriggerAsync(b.Def.Action);
+                var r = await sink.TriggerAsync(def.Action);
                 if (_mnStatus == null) return;
-                if (r.Success) _mnStatus.text = Loc.T(b.Def.Label) + (string.IsNullOrEmpty(r.Message) ? "" : " · " + r.Message);
+                if (r.Success) _mnStatus.text = Loc.T(def.Label) + (string.IsNullOrEmpty(r.Message) ? "" : " · " + r.Message);
                 else _mnStatus.text = Loc.T("No enviado") + ": " + Loc.T(string.IsNullOrEmpty(r.Message) ? r.Status.ToString() : r.Message);
-                b.Root.EnableInClassList("ctl-failed", !r.Success);
+                root?.EnableInClassList("ctl-failed", !r.Success);
             }
             catch (Exception ex)
             {
@@ -139,7 +199,7 @@ namespace SCTelemetry.UI.Dashboard
             }
             finally
             {
-                b.Root.schedule.Execute(() => b.Root.RemoveFromClassList("ctl-sent")).StartingIn(250);
+                root?.schedule.Execute(() => root.RemoveFromClassList("ctl-sent")).StartingIn(250);
             }
         }
 
@@ -168,15 +228,22 @@ namespace SCTelemetry.UI.Dashboard
             {
                 var st = ControlPanel.StateOf(c.Def.StateKey, vehicle);
                 Ui.Show(c.Root, st != ControlState.NotAvailable);
-                c.Root.EnableInClassList("ctl-on", st == ControlState.On);
+                bool alert = st == ControlState.On && c.Def.AlertWhenOn;
+                c.Root.EnableInClassList("ctl-on", st == ControlState.On && !alert);
+                c.Root.EnableInClassList("ctl-alert", alert);
                 c.Root.EnableInClassList("ctl-moving", st == ControlState.Moving);
+            }
+            if (_shieldView != null)
+            {
+                var shields = ControlPanel.StateOf("shields", vehicle);
+                _shieldView.SetPowered(shields == ControlState.None ? (bool?)null : shields == ControlState.On);
             }
 
             // Teclas asignadas (solo en el PC, que es quien las pulsa). Se relee si cambia el perfil del juego.
             if (!IsTablet)
             {
                 var kb = _hub.Keyboard.Bindings;
-                string stamp = _hub.ActionMapsPath + "|" + kb.GetHashCode();
+                string stamp = _hub.ActionMapsPath + "|" + kb.GetHashCode() + "|" + _hub.KeyOverrides.Version;
                 if (stamp != _bindingsStamp)
                 {
                     _bindingsStamp = stamp;
@@ -187,10 +254,16 @@ namespace SCTelemetry.UI.Dashboard
                         c.Key.text = bound ? bind.Display : Loc.T("sin tecla");
                         c.Root.EnableInClassList("ctl-unbound", !bound);
                         c.Root.tooltip = bound ? "" : Loc.T("Asígnale una tecla en Opciones → Controles del juego.");
+                        c.Root.EnableInClassList("ctl-fromapp", bind?.FromApp == true);
                     }
+                    RefreshShieldKeys(kb);
                 }
             }
-            else Ui.Show(_controls[0].Key, false);
+            else
+            {
+                foreach (var c in _controls) Ui.Show(c.Key, false);
+                Ui.Show(_shieldKeys, false);
+            }
 
             RefreshTimers();
         }
