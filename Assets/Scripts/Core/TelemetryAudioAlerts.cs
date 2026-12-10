@@ -131,6 +131,21 @@ namespace SCTelemetry.Core
         [ContextMenu("Probar: peligro (radar)")] private void P8() => Preview(AlertSound.Danger);
         [ContextMenu("Probar: misil")] private void P9() => Preview(AlertSound.Missile);
 
+        private AudioClip _clickOk, _clickFail;
+
+        /// <summary>
+        /// Bip corto al pulsar un botón de Mandos (aceptado / rechazado). Respeta el silencio general y el ajuste de
+        /// sonido de botones; va más bajo que los avisos.
+        /// </summary>
+        public void PlayClick(bool ok)
+        {
+            var s = Settings;
+            if (s == null || !s.soundEnabled || !s.soundButtons) return;
+            if (_clickOk == null) _clickOk = ToneLibrary.CreateBlip(1320f, 0.045f, "sct-click");
+            if (_clickFail == null) _clickFail = ToneLibrary.CreateBlip(330f, 0.12f, "sct-click-fail");
+            _source.PlayOneShot(ok ? _clickOk : _clickFail, s.volume * 0.45f);
+        }
+
         private void Play(AlertSound sound, bool force = false)
         {
             var s = Settings;
@@ -242,6 +257,22 @@ namespace SCTelemetry.Core
             }
 
             var clip = AudioClip.Create("sct-" + sound, data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>Bip corto de interfaz (senoide con envolvente rápida, sin clics).</summary>
+        public static AudioClip CreateBlip(float freq, float dur, string name)
+        {
+            var data = new float[Mathf.CeilToInt((dur + 0.01f) * Rate)];
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate;
+                if (t > dur) break;
+                float attack = Mathf.Min(1f, t / 0.003f), release = Mathf.Clamp01((dur - t) / (dur * 0.6f));
+                data[i] = 0.6f * attack * release * (Mathf.Sin(2 * Mathf.PI * freq * t) + 0.2f * Mathf.Sin(4 * Mathf.PI * freq * t));
+            }
+            var clip = AudioClip.Create(name, data.Length, 1, Rate, false);
             clip.SetData(data, 0);
             return clip;
         }

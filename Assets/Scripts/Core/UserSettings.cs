@@ -60,6 +60,8 @@ namespace SCTelemetry.Core
         public bool tabletPinGenerated;
         /// <summary>Dejar que las tablets pulsen botones del panel de mandos (teclas en el juego). Desactivado por defecto.</summary>
         public bool tabletControl;
+        /// <summary>Bip al pulsar un botón de Mandos.</summary>
+        public bool soundButtons = true;
 
         [Header("Overlay para streamers (PC)")]
         /// <summary>Página local para OBS (solo 127.0.0.1). Desactivado por defecto.</summary>

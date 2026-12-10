@@ -67,6 +67,7 @@ namespace SCTelemetry.UI.Dashboard
             Toggle(sound, "Testigos de cabina (misil, impacto...)", () => s.soundAnnunciators, v => s.soundAnnunciators = v);
             Toggle(sound, "Constantes del personaje", () => s.soundVitals, v => s.soundVitals = v);
             Toggle(sound, "Eventos (llegada cuántica, contrato, muerte)", () => s.soundEvents, v => s.soundEvents = v);
+            Toggle(sound, "Bip al pulsar los botones de Mandos", () => s.soundButtons, v => s.soundButtons = v);
             Section(sound, "PROBAR SONIDOS");
             var tests = Ui.Box(sound, "chips");
             foreach (var (label, snd) in new[]

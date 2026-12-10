@@ -326,7 +326,7 @@ namespace SCTelemetry.Telemetry.Localization
             ["El PC no tiene conexión de acciones con el juego."] = "The PC cannot send actions to the game.",
             ["Cuántico / NAV"] = "Quantum / NAV", ["Delante"] = "Front", ["Detrás"] = "Back",
             ["Izquierda"] = "Left", ["Derecha"] = "Right", ["Igualar"] = "Reset",
-            ["CAMBIAR TECLAS"] = "CHANGE KEYS", ["TERMINAR"] = "DONE", ["Usar la del juego"] = "Use the game's key",
+            ["Bip al pulsar los botones de Mandos"] = "Beep when pressing Controls buttons", ["CAMBIAR TECLAS"] = "CHANGE KEYS", ["TERMINAR"] = "DONE", ["Usar la del juego"] = "Use the game's key",
             ["Toca un botón y pulsa la tecla que hace eso en el juego. Solo cambia lo que envía la app, no los controles del juego."] =
                 "Tap a button and press the key that does that in the game. It only changes what the app sends, not the game's controls.",
             ["Pulsa la tecla para «{0}» (Esc cancela)."] = "Press the key for “{0}” (Esc cancels).",

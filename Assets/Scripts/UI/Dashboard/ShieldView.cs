@@ -1,4 +1,5 @@
 using System;
+using SCTelemetry.UI.Ships;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -24,10 +25,29 @@ namespace SCTelemetry.UI.Dashboard
         private static readonly Color Cyan = new Color(0.25f, 0.77f, 1f);
         private static readonly Color Dim = new Color(0.28f, 0.33f, 0.4f);
 
+        // Holograma de la nave en la que vas, visto desde arriba y en ámbar; sin nave, la silueta genérica
+        private readonly VisualElement _ship;
+        private readonly HoloRenderer _holo = new HoloRenderer();
+        private string _shipClass;
+        private bool _hasHolo;
+        private static MaterialPropertyBlock _amber;
+
         public ShieldView()
         {
             AddToClassList("shield-view");
             generateVisualContent += Draw;
+            _ship = new VisualElement { pickingMode = PickingMode.Ignore };
+            _ship.AddToClassList("shield-ship");
+            _ship.style.position = Position.Absolute;
+            var scan = new VisualElement { pickingMode = PickingMode.Ignore };
+            scan.style.position = Position.Absolute;
+            scan.style.left = scan.style.top = scan.style.right = scan.style.bottom = 0;
+            scan.generateVisualContent += DrawScanLines;
+            _ship.Add(scan);
+            Add(_ship);
+            _ship.style.display = DisplayStyle.None;
+            RegisterCallback<GeometryChangedEvent>(_ => RenderShip());
+            RegisterCallback<DetachFromPanelEvent>(_ => _holo.Dispose());
             RegisterCallback<PointerDownEvent>(e =>
             {
                 var z = ZoneAt(e.localPosition);
@@ -54,6 +74,56 @@ namespace SCTelemetry.UI.Dashboard
             _known = known;
             _on = v;
             MarkDirtyRepaint();
+        }
+
+        /// <summary>Nave en la que vas sentado (clase del juego) o null.</summary>
+        public void SetShip(string className)
+        {
+            if (className == _shipClass) return;
+            _shipClass = className;
+            var data = string.IsNullOrEmpty(className) ? null : ShipCatalog.Find(className);
+            _hasHolo = data != null && _holo.Load(data.holoName);
+            RenderShip();
+        }
+
+        private void RenderShip()
+        {
+            _ship.style.display = _hasHolo ? DisplayStyle.Flex : DisplayStyle.None;
+            MarkDirtyRepaint();
+            if (!_hasHolo || panel == null) return;
+            var (c, r) = Geometry();
+            float side = r * 1.25f;
+            if (side < 16f) return;
+            _ship.style.left = c.x - side / 2f;
+            _ship.style.top = c.y - side / 2f;
+            _ship.style.width = side;
+            _ship.style.height = side;
+            if (_amber == null)
+            {
+                _amber = new MaterialPropertyBlock();
+                _amber.SetColor("_Fill", new Color(0.09f, 0.055f, 0.01f, 0.92f));
+                _amber.SetColor("_Lit", new Color(0.55f, 0.33f, 0.06f, 1f));
+                _amber.SetColor("_Rim", new Color(1f, 0.78f, 0.35f, 1f));
+                _amber.SetColor("_Line", new Color(1f, 0.72f, 0.25f, 0.6f));
+            }
+            int px = Mathf.Clamp(Mathf.RoundToInt(side * scaledPixelsPerPoint), 32, 1024);
+            _holo.Render(px, px, 0f, 90f, _amber); // desde arriba, proa hacia arriba
+            if (_holo.Texture != null)
+                _ship.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(_holo.Texture));
+            _ship.MarkDirtyRepaint();
+        }
+
+        private void DrawScanLines(MeshGenerationContext ctx)
+        {
+            var r = ctx.visualElement.contentRect;
+            if (r.height < 8) return;
+            var p = ctx.painter2D;
+            p.lineWidth = 1f;
+            p.strokeColor = new Color(0.02f, 0.02f, 0.01f, 0.45f);
+            for (float y = r.yMin + 1.5f; y < r.yMax; y += 3f)
+            {
+                p.BeginPath(); p.MoveTo(new Vector2(r.xMin, y)); p.LineTo(new Vector2(r.xMax, y)); p.Stroke();
+            }
         }
 
         private (Vector2 c, float r) Geometry()
@@ -103,7 +173,14 @@ namespace SCTelemetry.UI.Dashboard
             Arc(p, c, r, 48, 132, Zone.Back, baseCol, flashing);
             Arc(p, c, r, 138, 222, Zone.Left, baseCol, flashing);
 
-            // Nave (vista superior, morro arriba)
+            // Centro: igualar (el anillo va debajo del holograma; se dibuja después de la nave genérica)
+            if (_hasHolo)
+            {
+                DrawCenter(p, c, r, flashing);
+                return;
+            }
+
+            // Nave genérica (vista superior, morro arriba)
             float s = r * 0.42f;
             Vector2 P(float x, float y) => c + new Vector2(x * s, y * s);
             p.lineWidth = 1.6f;
@@ -119,8 +196,13 @@ namespace SCTelemetry.UI.Dashboard
             p.Fill();
             p.Stroke();
 
-            // Centro: igualar
+            DrawCenter(p, c, r, flashing);
+        }
+
+        private void DrawCenter(Painter2D p, Vector2 c, float r, bool flashing)
+        {
             bool centerLit = (flashing && _flash == Zone.Center) || _hover == Zone.Center;
+            p.lineWidth = 1.6f;
             p.fillColor = centerLit ? new Color(Amber.r, Amber.g, Amber.b, 0.35f) : new Color(0, 0, 0, 0);
             p.strokeColor = centerLit ? Amber : new Color(Amber.r, Amber.g, Amber.b, 0.5f);
             p.BeginPath(); p.Arc(c, r * 0.14f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill(); p.Stroke();

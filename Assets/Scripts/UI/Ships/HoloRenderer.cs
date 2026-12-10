@@ -112,7 +112,9 @@ namespace SCTelemetry.UI.Ships
             return new Model { Mesh = mesh, Center = center, Radius = radius, HalfHeight = mesh.bounds.extents.y };
         }
 
-        public void Render(int width, int height, float yawDegrees)
+        /// <param name="tiltDegrees">Inclinación de la cámara: 28 = vista de tres cuartos; 90 = desde arriba, proa arriba.</param>
+        /// <param name="colors">Colores propios (_Fill, _Lit, _Rim, _Line) o null para los del shader.</param>
+        public void Render(int width, int height, float yawDegrees, float tiltDegrees = TiltDegrees, MaterialPropertyBlock colors = null)
         {
             if (_model == null || width < 8 || height < 8) return;
             if (Texture == null || Texture.width != width || Texture.height != height)
@@ -121,13 +123,13 @@ namespace SCTelemetry.UI.Ships
                 Texture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 8, name = "ShipHolo" };
             }
 
-            float tilt = TiltDegrees * Mathf.Deg2Rad;
+            float tilt = tiltDegrees * Mathf.Deg2Rad;
             float vertical = _model.Radius * Mathf.Sin(tilt) + _model.HalfHeight * Mathf.Cos(tilt);
             float halfHeight = Mathf.Max(vertical, _model.Radius * height / width) * 1.04f;
             float halfWidth = halfHeight * width / height;
             float distance = (_model.Radius + _model.HalfHeight) * 3f;
 
-            var rotation = Quaternion.Euler(TiltDegrees, 0f, 0f);
+            var rotation = Quaternion.Euler(tiltDegrees, 0f, 0f);
             var camera = Matrix4x4.TRS(rotation * new Vector3(0f, 0f, -distance), rotation, Vector3.one);
             var view = Matrix4x4.Scale(new Vector3(1f, 1f, -1f)) * camera.inverse;
             var projection = Matrix4x4.Ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, 0.1f, distance * 2f);
@@ -137,9 +139,9 @@ namespace SCTelemetry.UI.Ships
             _commands.SetRenderTarget(Texture);
             _commands.ClearRenderTarget(true, true, Color.clear);
             _commands.SetViewProjectionMatrices(view, projection);
-            _commands.DrawMesh(_model.Mesh, model, _material, 0, 0);
+            _commands.DrawMesh(_model.Mesh, model, _material, 0, 0, colors);
             // En pequeño, solo las aristas principales: con todas se vuelve una mancha
-            _commands.DrawMesh(_model.Mesh, model, _material, height < DetailMinHeight ? 1 : 2, 1);
+            _commands.DrawMesh(_model.Mesh, model, _material, height < DetailMinHeight ? 1 : 2, 1, colors);
             Graphics.ExecuteCommandBuffer(_commands);
         }
 

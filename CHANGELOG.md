@@ -14,6 +14,9 @@
 - **Mandos, tercera vuelta:** el juego tiene un momento para recuperar el teclado tras pasar al frente antes de
   recibir la tecla; Sistemas arriba a la derecha y cronómetros en una franja baja desplazable. Las pestañas de
   arriba se desplazan en horizontal si no caben.
+- **Mandos, cuarta vuelta:** dos columnas (mandos a la izquierda; sistemas, escudos y cronómetros a la derecha);
+  en el panel de escudos, el holograma de la nave en la que vas visto desde arriba y en ámbar; bip al pulsar
+  (se puede quitar en Ajustes → Sonido). Arreglado el envío de teclas desde Unity (no encontraba el juego).
 - **Balance del historial más fiel:** las compras de naves y equipo de nave van aparte y ya no cuentan como pérdida; el
   dato calculado con el log pasa a llamarse "Balance en el log".
 - **Saldo real:** el historial guarda el saldo que da la API del juego en las sesiones jugadas con la app abierta
