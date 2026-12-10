@@ -308,6 +308,9 @@ namespace SCTelemetry.Core
 #else
         private static GameActionResult Press(KeyBinding bind, uint? holdMs) =>
             new GameActionResult(GameActionStatus.NotSupported, "Solo en Windows.");
+
+        private static GameActionResult TypeChat(string text) =>
+            new GameActionResult(GameActionStatus.NotSupported, "Solo en Windows.");
 #endif
     }
 }
