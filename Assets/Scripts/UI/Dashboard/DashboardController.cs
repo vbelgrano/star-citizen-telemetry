@@ -325,10 +325,38 @@ namespace SCTelemetry.UI.Dashboard
 
         // ═══════════════════════ Pestañas ═══════════════════════
 
+        /// <summary>
+        /// Las pestañas van en una franja desplazable en horizontal: si no caben (ventana estrecha, zoom, tablet) se
+        /// arrastran, se mueven con la rueda o con la barra fina de abajo.
+        /// </summary>
+        private void WrapTabsInScroll(VisualElement bar)
+        {
+            if (bar.parent is ScrollView || bar.parent?.parent is ScrollView) return;
+            var parent = bar.parent;
+            int index = parent.IndexOf(bar);
+            var scroll = new ScrollView(ScrollViewMode.Horizontal)
+            {
+                horizontalScrollerVisibility = ScrollerVisibility.Auto,
+                verticalScrollerVisibility = ScrollerVisibility.Hidden,
+                touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped,
+            };
+            scroll.AddToClassList("tabscroll");
+            parent.Insert(index, scroll);
+            scroll.Add(bar);
+            // La rueda normal (vertical) desplaza en horizontal
+            scroll.RegisterCallback<WheelEvent>(e =>
+            {
+                float d = Mathf.Abs(e.delta.x) > Mathf.Abs(e.delta.y) ? e.delta.x : e.delta.y;
+                scroll.scrollOffset = new Vector2(scroll.scrollOffset.x + d * 40f, 0);
+                e.StopPropagation();
+            }, TrickleDown.TrickleDown);
+        }
+
         private void BuildTabs()
         {
             var bar = _root.Q("tabbar");
             bar.Clear();
+            WrapTabsInScroll(bar);
             foreach (var (id, title, icon) in TabDefs)
             {
                 var page = _root.Q("page-" + id);
@@ -341,7 +369,7 @@ namespace SCTelemetry.UI.Dashboard
                 var dot = Ui.Box(btn, "tab-dot");
                 Ui.Show(dot, false);
                 string tabId = id;
-                btn.RegisterCallback<ClickEvent>(_ => ShowTab(tabId));
+                btn.RegisterCallback<ClickEvent>(_ => { ShowTab(tabId); btn.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(btn); });
                 _tabButtons[id] = btn;
                 _tabDots[id] = dot;
             }

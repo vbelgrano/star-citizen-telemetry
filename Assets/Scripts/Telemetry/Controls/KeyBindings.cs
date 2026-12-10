@@ -140,13 +140,13 @@ namespace SCTelemetry.Telemetry.Controls
         /// <summary>Traduce los modos de activación del juego a cómo pulsar (con margen sobre sus umbrales).</summary>
         public static (PressStyle, int) StyleOf(string mode) => (mode ?? "") switch
         {
-            "double_tap" or "double_tap_nonblocking" => (PressStyle.DoubleTap, 40),
+            "double_tap" or "double_tap_nonblocking" => (PressStyle.DoubleTap, 60),
             "delayed_press" or "delayed_hold" => (PressStyle.Hold, 400),         // umbral 0,25 s
             "delayed_press_quicker" or "delayed_hold_no_retrigger" => (PressStyle.Hold, 300), // 0,15 s
             "delayed_press_medium" => (PressStyle.Hold, 750),                   // 0,5 s
             "delayed_press_long" or "delayed_hold_long" => (PressStyle.Hold, 1800), // 1,5 s
             "hold" or "hold_no_retrigger" or "all" => (PressStyle.Hold, 350),
-            _ => (PressStyle.Tap, 50),                                          // press, tap (soltar antes de 0,25 s), smart_toggle
+            _ => (PressStyle.Tap, 90),                                          // press, tap (soltar antes de 0,25 s), smart_toggle
         };
     }
 
